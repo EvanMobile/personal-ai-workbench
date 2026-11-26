@@ -8,8 +8,8 @@ from pathlib import Path
 
 API_ROOT = Path(__file__).resolve().parents[1]
 
-# Current production roots.  M03 is intentionally absent: it is not implemented
-# in M1-A, and M02 ``knowledge`` must not be relabeled as M03.
+# Current production roots.  M03 ``rag`` is implemented in M1-B B1; M02
+# ``knowledge`` must not be relabeled as M03.
 MODULE_ROOTS: dict[str, tuple[str, ...]] = {
     "M01": ("app.api.v1.rag",),
     "M02": (
@@ -19,9 +19,9 @@ MODULE_ROOTS: dict[str, tuple[str, ...]] = {
         "app.modules.page",
         "app.modules.artifact",
     ),
+    "M03": ("app.modules.rag",),
     "M05": ("app.modules.execution",),
     "M06": ("app.modules.evaluation",),
-    "M03": (),
 }
 
 # Reserved future namespace for M03 RAG & Agent Harness.  No source is scanned
@@ -118,6 +118,22 @@ RULES: tuple[Rule, ...] = (
         M03_FUTURE_ROOTS,
         (),
         "M06 must use a future M03 public API, not its internal implementation.",
+    ),
+    Rule(
+        "M03_MUST_NOT_IMPORT_M05",
+        "M03",
+        "M05",
+        ("app.modules.execution",),
+        (),
+        "M03 must not depend on M05 execution implementation.",
+    ),
+    Rule(
+        "M03_MUST_NOT_IMPORT_M06",
+        "M03",
+        "M06",
+        ("app.modules.evaluation",),
+        (),
+        "M03 must not depend on M06 dossier/evaluation implementation.",
     ),
     Rule(
         "M05_MUST_NOT_IMPORT_M06",
@@ -395,8 +411,8 @@ def test_current_dependency_graph_has_no_cycles() -> None:
     assert cycles == [], f"cycle path(s): {cycles}"
 
 
-def test_m03_is_not_fabricated_and_future_constraints_are_registered() -> None:
-    assert MODULE_ROOTS["M03"] == ()
+def test_m03_root_is_registered_and_future_constraints_are_registered() -> None:
+    assert MODULE_ROOTS["M03"] == ("app.modules.rag",)
     assert M03_FUTURE_ROOTS
     assert M03_FUTURE_CONSTRAINTS["M03_MUST_NOT_IMPORT_M05"]
     assert M03_FUTURE_CONSTRAINTS["M03_MUST_NOT_IMPORT_M06"]
@@ -487,6 +503,32 @@ def test_negative_m05_imports_m06(tmp_path) -> None:
         tmp_path,
         "M05_MUST_NOT_IMPORT_M06",
         "app.modules.evaluation.facades.dossiers",
+    )
+
+
+def test_negative_m03_imports_m05(tmp_path) -> None:
+    _write_fixture(
+        tmp_path,
+        "app/modules/rag/bad.py",
+        "from app.modules.execution.models import ExecutionRun\n",
+    )
+    _assert_violation(
+        tmp_path,
+        "M03_MUST_NOT_IMPORT_M05",
+        "app.modules.execution.models",
+    )
+
+
+def test_negative_m03_imports_m06(tmp_path) -> None:
+    _write_fixture(
+        tmp_path,
+        "app/modules/rag/bad.py",
+        "from app.modules.evaluation.models import RagDossier\n",
+    )
+    _assert_violation(
+        tmp_path,
+        "M03_MUST_NOT_IMPORT_M06",
+        "app.modules.evaluation.models",
     )
 
 

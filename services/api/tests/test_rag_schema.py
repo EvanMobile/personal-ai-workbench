@@ -465,7 +465,9 @@ def test_migration_upgrade_downgrade_reupgrade() -> None:
     with engine.connect() as connection:
         assert connection.scalar(text("SELECT version_num FROM alembic_version")) == head
 
-    command.downgrade(cfg, "-1")
+    # The B1 migration sits above M1-A; downgrade past both layers to
+    # verify the M1-A downgrade still removes the M1-A tables.
+    command.downgrade(cfg, "4c239bff00b0")
     try:
         downgraded = inspect(engine)
         assert not (TABLES & set(downgraded.get_table_names()))

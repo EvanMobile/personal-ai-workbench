@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, Index, String, Text
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -40,3 +40,26 @@ class RagDossier(Base):
         ),
         Index("ix_rag_dossiers_status_updated", "status", "updated_at"),
     )
+
+
+class RagDossierDataset(Base):
+    """M06 association between a Dossier and an independent M03 Dataset.
+
+    The Dataset is owned by M03 and is not a child of the Dossier.  Deleting a
+    Dossier removes only this association; deleting a Dataset is restricted
+    while it is still attached to any Dossier.
+    """
+
+    __tablename__ = "rag_dossier_datasets"
+
+    dossier_id: Mapped[str] = mapped_column(
+        ForeignKey("rag_dossiers.id", ondelete="CASCADE"), primary_key=True
+    )
+    dataset_id: Mapped[str] = mapped_column(
+        ForeignKey("rag_datasets.id", ondelete="RESTRICT"), primary_key=True
+    )
+    added_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+
+    __table_args__ = (Index("ix_rag_dossier_datasets_dataset", "dataset_id"),)

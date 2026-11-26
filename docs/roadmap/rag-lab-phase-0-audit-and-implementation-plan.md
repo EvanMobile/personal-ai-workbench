@@ -1,11 +1,11 @@
 # RAG Lab — Phase 0 架构审计与实施计划（v0.3 修订稿）
 
-**状态：PROPOSED — 等待架构审查。本文不是 APPROVED，也不构成 M1-A/M1-B 施工授权。**
+**状态：PARTIALLY IMPLEMENTED — M1-A 与 M1-B/B1 已实施并冻结；M1-B B2–B5 与后续阶段仍未完成。**
 
 - 文档版本：v0.3（最终定点修订，2026-11-25）
 - 审计基线：`main` @ `7914b07`；工作区中仅存在此前的 `docs/guides/local-workbench-preview-guide.md` 未提交修改（非本次产生）。
 - 修订性质：仅修改本架构与实施规划文档；**未修改运行时代码、数据库表、Alembic migration、依赖或业务逻辑，未 Commit/Push。**
-- 决策状态：D1–D6 按本轮架构指令记录为“批准”或“有条件批准”；文档整体仍为 **PROPOSED**。O1–O9 是仍需确认的重大决策（§14.3）。
+- 决策状态：D1–D6 按本轮架构指令记录为“批准”或“有条件批准”。M1-A 与 M1-B/B1 已完成并冻结（§0.3）；M1-B B2–B5 与后续阶段仍保留规划/待施工状态。O1–O9 是仍需确认的重大决策（§14.3）。
 - 语言约定：工程说明使用简体中文；代码标识符、API 字段、数据库字段和通用技术术语保留英文；所有用户可见 UI 文案必须走现有 i18n 机制。
 
 ---
@@ -56,6 +56,32 @@
 | i18n | 仅提及 | 增加 UI 文案、后端错误 code、`pnpm check:i18n`、全仓库扫描与验收要求 |
 
 **仍然未解决的问题：** 仅保留影响技术路线/数据安全/长期成本的重大事项：Parser 最终选型、pgvector 与向量维度、Embedding Provider/预算/数据外发、30 条 GT 责任人、Rerank、Generation Provider、LLM Report、数据保留/删除政策、多用户/鉴权。普通工程实现细节已在正文定案。见 §14.3。
+
+---
+
+### 0.3 B1 Implementation Freeze（2026-11-27）
+
+**状态：FROZEN / COMPLETED — B1 only。**
+
+RAG Lab M1-B/B1（Schema / Migration / M03 Domain Service Foundation）已完成并通过 Owner/GPT 验收：
+
+- 六张表：`rag_datasets`、`rag_sources`、`rag_document_sets`、`rag_documents`、`rag_document_blocks`、`rag_dossier_datasets`。
+- 唯一 B1 Revision：`8e66bec94618`（`down_revision = acfc2ed0fc2e`）。
+- Parser Protocol / ParsedDocument IR 已落位，未实现具体 Parser。
+- M03 Dataset / DocumentSet / Document / DocumentBlock Services 已实现；SourceService 未实现。
+- 事务所有权、DocumentSet 状态机、Block Offset 校验已硬化。
+- 后端全量测试：**200 passed**（`workbench_test`）。
+- 验收记录：`docs/implementation/rag-lab-m1-b-b1-acceptance.md`。
+
+**B1 冻结不等于 M1-B 完成：**
+
+- M05 `execution_artifacts` / `execution_verifications` 仍延期 B4。
+- **B0.2 Output Data Audit：已完成（READY WITH CONSTRAINTS）**；审计报告为 `docs/implementation/rag-lab-m1-b-b0-data-audit.md`。
+- **B2：READY，尚未开始，等待 Owner 施工授权。**
+- **B3：READY WITH CONSTRAINTS，尚未开始**；保留 PyMuPDF 许可证、TXT 换行/Offset、PDF 文本层解析约束。
+- **B4、B5：NOT STARTED。**
+- **M1-B 整体：NOT COMPLETED。**
+- 下一步：先完成本次 Git Milestone Commit；Owner 授权后再进入 B2，不提前进入 M2。
 
 ---
 
@@ -1538,6 +1564,9 @@ flowchart LR
 |---|---|
 | **M1-A** | 真实创建/执行/持久化 Job；worker 崩溃恢复；幂等；Run/Step/Attempt/Event 可追溯；Dossier Library/Cover 使用真实 DB；仅声明 DB Persistence（Artifact/Verified 为 N/A）；E1–E10 + E11–E13 + W1–W4 通过 |
 | **M1-B** | 真实 PDF/TXT/MD 上传/解析/持久化；页码/字符定位；无文本层失败；hash 读回；Verification；Backup/Restore 真实演练；Dataset Workspace 真实数据；DS1–DS12 + W5–W6/P1–P7/F1–F8 通过 |
+
+> **B1 subphase status:** B1 is FROZEN / COMPLETED (six tables + unique migration + Parser Contract + M03 Services; 200 tests passed). B0.2 Audit is READY WITH CONSTRAINTS / COMPLETED; B2 is READY but not started/authorized; B3 is READY WITH CONSTRAINTS; B4/B5 NOT STARTED. The M1-B row above remains the full-M1-B gate; M1-B overall is NOT COMPLETED.
+
 | **M2** | 4 种 chunking 策略（fixed/recursive/structure/chapter）产生 ChunkSet；chunk 文本可按 char range 回放；结构/章回边界统计；Stage 模板复用；不接 Embedding |
 | **M3** | M07 Provider Protocol/Adapter 边界落地；M03 通过 DI 注入 Provider；pgvector 安装/验证；EmbeddingSet 数量/维度正确；provider/model/dimension/usage/latency 记录，cost actual/estimated/unmeasurable 三列；失败 Provider 明确失败；不建 ANN 索引 |
 | **M4** | Vector Index 构建；exact vs HNSW/IVFFlat 的 recall/延迟对比；索引验证用真实 query；维度/失败场景可解释 |
@@ -1915,6 +1944,8 @@ rg -n '\p{Han}' src --glob '*.tsx' --glob '*.ts'
 ### 13.1 目标
 
 建立真实文件导入、解析、持久化和验证：PDF/TXT/MD 可上传、落盘、SHA256、解析为 Document/Block（页码/字符定位/结构），无文本层明确失败，Backup/Restore 可恢复并独立验证。
+
+> **Current subphase:** B1 is **FROZEN / COMPLETED**; B0.2 Output Data Audit is **READY WITH CONSTRAINTS / COMPLETED**. B2 is **READY**, not started and not yet authorized. B3 is **READY WITH CONSTRAINTS**, not started (PyMuPDF license, TXT newline/offset, text-layer PDF constraints remain). B4/B5 are NOT STARTED. This M1-B brief remains active; M1-B overall is **NOT COMPLETED**.
 
 ### 13.2 范围
 
