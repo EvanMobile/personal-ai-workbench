@@ -50,7 +50,20 @@ Workbench ready。
 默认 `stop` 停止 Worker、API、Web 并保留 PostgreSQL；PostgreSQL 可被其他本地
 工作流共享，只有 `stop --all` 才停止它。
 
-## 当前能力（P1.M1）
+## RAG Lab 当前阶段（2026-11-30）
+
+RAG Lab 是面向工程师的 RAG 实验工作区，当前切入点是 Dataset / Source 导入与可追溯的实验执行。
+
+- **B1**：Schema、Migration、Parser Contract、M03 基础 Service 已冻结并提交于 `427a8ed`。
+- **B2**：Dataset / Source API、Storage、Facade、FE 与测试已实现并提交（`bf7f4dc`），尚未 Final Closeout。
+- **B3**：Parser Design v1.2.0 待架构复核，尚未实现。
+- **M2**：Chunking Design v1.2.0 待架构复核，尚未实现；必须等待 B3 验收。
+- **M05**：Runtime Enhancement 已完成并通过源码级验收：JCS Canonical JSON（Python int 安全整数边界已修复）、legacy hash 兼容、Multi-Job creation fingerprint 使用 JCS、transaction-aware Lease Guard、Atomic Multi-Job Creation、M05 Shared UoW 接口。完整后端测试 **269 passed**（PostgreSQL 17.12）。M05 仍是唯一 Execution Runtime。
+- **下一阶段**：B2 Final Closeout。`idempotency_payload_hash` 同时承载 legacy 单 Job 与 JCS Multi-Job 语义，跨 API 复用 key 必须 fail closed，未来迁移需版本化设计。M05 Shared UoW 只完成 M05 接口；M03/M06 端到端 Shared UoW、B3 Parser Result Persistence、Source Snapshot、M2 Chunking 尚未实现。
+
+当前施工顺序：Documentation / Context Alignment（完成）→ M05 Runtime Enhancement（完成）→ B2 Final Closeout（下一步）→ B3 Parser Implementation → B3 Acceptance → M2 Chunking。
+
+## 当前能力（P1.M1 基线）
 
 - **Capture**：文本、URL（仅保存不抓取）、UTF-8 文本文件上传；Raw Content 持久化。
 - **Digest**：Mock Provider 生成六节 Card Draft（What / Accuracy / Decision / Value / Action / Pipeline）。
@@ -74,13 +87,14 @@ Workbench ready。
 - React + TypeScript + Vite
 - Pillow（Artifact 渲染）
 - P1.M1 默认 Mock LLM Provider；真实外部调用默认关闭
+- PostgreSQL 17 + pgvector 是后续向量索引方向；当前 pgvector 尚未启用
 
 ## 目录结构
 
 ```text
 apps/web/                 React + TypeScript 工作台
 services/api/             FastAPI + PostgreSQL
-  app/modules/            按业务职责划分（capture/knowledge/dossier/page/artifact/chat）
+  app/modules/            按业务职责划分（capture/knowledge/dossier/page/artifact/chat/execution/evaluation/rag）
   migrations/             Alembic 迁移
   tests/                  pytest（真实 PostgreSQL 测试库）
 docs/                     架构、治理与路线图
@@ -108,6 +122,11 @@ scripts/                  workbench.sh / backup.sh / restore.sh
 - [Frozen Engineering Scope v1.0](docs/governance/frozen-engineering-scope-v1.0.md)
 - [工程路线图](docs/roadmap/engineering-roadmap-v1.0.md)
 - [P1.M1 实施准备](docs/roadmap/p1-m1-implementation-preparation.md)
+- [RAG Lab 当前状态快照（2026-11-30）](docs/implementation/rag-lab-current-status-2026-11-30.md)
+- [B3 Parser Design](docs/implementation/rag-lab-m1-b-b3-parser-design.md)
+- [M2 Chunking Design](docs/implementation/rag-lab-m2-chunking-design.md)
+- [B3 → M2 Implementation Contract](docs/implementation/rag-lab-b3-m2-implementation-contract.md)
+- [ADR-0001](docs/decisions/0001-chunking-providers-tokenizer-and-pages.md)
 - [本地启动与体验指南](docs/guides/local-workbench-preview-guide.md)
 - [API README](services/api/README.md)
 

@@ -285,3 +285,16 @@ B1 的设计范围、六表 Schema、唯一 Migration、Parser Contract、M03 Se
 工作区实现仍未提交；本记录不构成 Commit / Push 授权。
 
 B0.2 Output Data Audit 已完成（READY WITH CONSTRAINTS）；下一步为 Git Milestone Commit，之后等待 Owner 授权 B2。
+
+---
+
+## Post-freeze Status Note — 2026-11-30
+
+> 本节为后续状态注记，不修改上方 B1 冻结验收结论、历史测试数量或原始证据。
+
+- B1 已提交于 `427a8ed0dd13b3e10d11a464f62e33e9613d67d1`；本地领先 `origin/main` 一个 Commit，尚未 Push。
+- B2 Dataset / Source API、Storage、Facade、FE、Tests 已有未提交实现；尚未 Final Closeout。
+- B3 Parser Design v1.2.0 与 M2 Chunking Design v1.2.0 已有后续设计（untracked），均待最终架构复核，尚未实现。
+- `workbench` 当前已应用 Migration `8e66bec94618`。
+- 当前测试收集为 **213 tests collected**；本节不将其写成 passed。
+- 原 B1 冻结记录仍以本文上方的 **200 passed** 为当时证据。

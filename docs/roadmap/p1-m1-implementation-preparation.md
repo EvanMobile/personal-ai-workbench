@@ -1,5 +1,8 @@
 # P1.M1 实施准备：Knowledge Ingestion & Card Generation v0.1
 
+> **HISTORICAL / PRE-IMPLEMENTATION — 不构成当前施工任务。**
+> 本文保留 2026-11-19 至 2026-11-21 的 P1.M1 实施前规划语境。当前事实以 [PROJECT_CONTEXT.md](../../PROJECT_CONTEXT.md) 和 [Current Status Snapshot](../implementation/rag-lab-current-status-2026-11-30.md) 为准；本文中的“当前无数据库/Web/Provider”等描述是历史起草状态，不再代表当前仓库。
+
 **状态：PROPOSED（v0.3）— 待 Owner 决策与 GPT 技术审查；未获施工授权。**
 
 **修订说明（2026-11-19，v0.3）：** Owner 决定采用 PostgreSQL 作为基础关系数据库，本文件据此替换 SQLite 方案，并补充本地部署、连接、迁移、备份恢复与 pgvector 演进路径；业务表不在本轮建立。v0.2 的其余收敛（移除单一固定模型假设、Provider 授权改为待核实）继续有效。本文件不修改 Frozen Engineering Scope、Human-Owned Engineering 或 Roadmap，不开始编码。技术事实以当前仓库为准；实现建议由实施 Agent 提出，尚未获得 Owner 批准（PostgreSQL 方向除外）。

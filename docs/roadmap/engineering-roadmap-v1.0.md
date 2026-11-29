@@ -1,10 +1,12 @@
 # Personal AI Workbench 1.0 工程路线图
 
-**状态：PROPOSED — 提交 Project Owner 审阅。**
+**状态：HISTORICAL / PROPOSED — 历史规划；不是当前施工状态。**
+**当前状态：PostgreSQL 17 + SQLAlchemy 2.x + Alembic、Web、M05 Runtime 已实现；pgvector 是后续方向、尚未启用。**
+**Current RAG status：[PROJECT_CONTEXT.md](../../PROJECT_CONTEXT.md) / [Current Status Snapshot](../implementation/rag-lab-current-status-2026-11-30.md)。**
 
 > 状态说明：本路线图保留其规划语境。后续已单独交付 DingTalk 手动 Webhook 消息测试及真实送达验证（`99463fa`），但这不等同于 P4 所述 Web + Android 的任务状态展示闭环；当前实现记录见 [`PROJECT_CONTEXT.md`](../../PROJECT_CONTEXT.md)。
 
-本路线图承接 Frozen Engineering Scope v1.0 和 M0.2 明确的七模块职责，不增加模块或产品范围。Page、Working Session 等是 Owner 在 M0.2 中给出的 M02 产品定义细节，本路线图不据此修改冻结文件。路线以尽早形成可用的 Personal Knowledge Web 纵向切片为先；高级 RAG、Android、DingTalk 和完整评测能力按依赖逐步补齐。数据库、ORM、模型/Provider、Web 技术栈等未决项不在本路线图中擅自选定。
+本路线图承接 Frozen Engineering Scope v1.0 和 M0.2 明确的七模块职责，不增加模块或产品范围。Page、Working Session 等是 Owner 在 M0.2 中给出的 M02 产品定义细节，本路线图不据此修改冻结文件。路线以尽早形成可用的 Personal Knowledge Web 纵向切片为先；高级 RAG、Android、DingTalk 和完整评测能力按依赖逐步补齐。本路线图起草时数据库、ORM、模型/Provider、Web 技术栈仍未决；当前事实以 `PROJECT_CONTEXT.md` 为准，不再把这些视为未决项。
 
 ## Phase 总览
 
@@ -67,9 +69,9 @@ v0.1 只接收文本。Raw Content 与 Card 分开保存；所有生成/讨论/�
 
 **前置决策 Task（编码前由 Owner 决定）：**
 
-1. 确定持久化数据库、迁移策略和原始文本/附件存储边界。当前项目无数据库或 ORM 实现，`PROJECT_CONTEXT.md` 将 SQLite 标记为 PENDING；本 Brief 不预选技术。
+1. **Historical planning item**：确定持久化数据库、迁移策略和原始文本/附件存储边界。起草时项目无数据库或 ORM 实现；当前已采用 PostgreSQL 17 + SQLAlchemy 2.x + Alembic，SQLite 不是当前方案。
 2. 确定 Provider、模型配置和调用凭证的管理方式。当前无 Provider Adapter 或模型依赖；此决定不得将密钥写入仓库。
-3. 确定 Web 技术基线和开发/运行方式。当前 `apps/web/` 无客户端代码或构建配置。
+3. **Historical planning item**：确定 Web 技术基线和开发/运行方式。起草时 `apps/web/` 无客户端代码；当前 React + TypeScript + Vite Web 已实现。
 4. 确认 Skill 执行方案：`skills/knowledge-analysis/SKILL.md` 是现存知识分析指令文档，不等同于已实现的 Skill Runtime；可复用其内容，但公共加载/版本解析/执行入口尚未实现。
 5. 在 Milestone 批准时确认 Learning Gate 的 Knowledge Mastery 等级及证据要求；Agent 不得依据代码完成或测试通过自行判定 Gate 已通过。
 
@@ -77,9 +79,9 @@ Owner 确认以上选择后，施工 Task 可按 Backend persistence/API、Diges
 
 ### 相关现有文件与模块
 
-- Capture API：`services/api/app/api/v1/client/ingestion/captures.py`、`services/api/app/schemas/capture.py`、`services/api/app/services/capture_service.py`。当前只校验请求并返回临时 `capture_id`，不持久化或执行处理。
+- **Historical file reference**：Capture API 起草时只校验请求并返回临时 `capture_id`，不持久化或执行处理；当前 Capture 已实现持久化。
 - API 入口和测试：`services/api/app/main.py`、`services/api/tests/test_capture.py`、`services/api/tests/test_health.py`。
-- API 依赖/运行约定：`services/api/pyproject.toml`、`services/api/README.md`。当前没有数据库、Web、LLM Provider 或 Agent Runtime 依赖。
+- API 依赖/运行约定：`services/api/pyproject.toml`、`services/api/README.md`。起草时没有数据库、Web、LLM Provider 或 Agent Runtime；当前已有 PostgreSQL/SQLAlchemy/Alembic 与 Web，真实 Provider/Agent Runtime 仍未实现。
 - 可复用的知识分析指令材料：`skills/knowledge-analysis/SKILL.md`；不能把它描述为已执行的 Skill。
 - 产品语义：`products/personal-knowledge/README.md`；M02 Page/Working Session 细节见本次对象生命周期文档。
 
@@ -134,8 +136,8 @@ Owner 确认以上选择后，施工 Task 可按 Backend persistence/API、Diges
 
 ## 待决事项
 
-- Python 基线、数据库/ORM/迁移、附件存储仍遵循 `PROJECT_CONTEXT.md` 的 PENDING 状态。
-- Provider、模型、凭证配置、Web 技术栈和 Skill Runtime 尚无批准选型。
+- **Historical pending items（已被当前实现推进）**：Python 基线/数据库/ORM/迁移/附件存储不再是“无实现”；当前 PostgreSQL 17、SQLAlchemy 2.x、Alembic 已落地，详见 `PROJECT_CONTEXT.md`。
+- Provider、模型、凭证配置和 Skill Runtime 仍未获批准；Web 技术栈已选定并实现。
 - Capture 是否单独持久化、任务失败重试/幂等、Card 字段与版本模型需由 P1 决策 Task 在不扩展本范围的前提下明确。
 - Page 的图文组件表达、来源变化影响判断、Skill/Prompt 版本固定方式属于 P2 设计任务；本规划不提前设计其实现。
 - Evaluation Cabinet 与普通 Personal Knowledge 的授权/发布边界已确认；实验数据具体保留策略待后续设计。

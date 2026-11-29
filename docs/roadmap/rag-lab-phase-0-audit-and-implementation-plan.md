@@ -1,5 +1,45 @@
 # RAG Lab — Phase 0 架构审计与实施计划（v0.3 修订稿）
 
+## Current Status Amendment — 2026-11-30
+
+> 本节为当前状态修订，保留下方 v0.3 规划正文作为历史记录；不静默删除旧内容。
+
+**Current baseline：**
+
+- `main` @ `427a8ed`；B1 已提交并本地领先 `origin/main` 一个 Commit，未 Push。
+- B2 Dataset / Source API、Storage、Facade、FE、Tests 已在未提交工作区实现；**尚未 Final Closeout**。
+- B3 Parser Design v1.2.0、M2 Chunking Design v1.2.0、B3→M2 Contract、ADR-0001 均为 untracked、待最终架构复核；**没有实现代码**。
+- M05 基础 Runtime 已实现；**Atomic Multi-Job Creation、transaction-aware Lease Guard、Shared UoW 尚未实现**，是 B3 前置条件。
+- 当前测试：**213 tests collected**；本轮未执行全量测试，不得写成 213 passed。
+- `workbench` 已应用 Migration `8e66bec94618`；PostgreSQL 17 是当前数据库；pgvector 是后续方向但未启用。
+
+**Current construction order：**
+
+```text
+1. Documentation / Context Alignment
+2. M05 Runtime Enhancement
+3. B2 Final Closeout
+4. B3 Parser Implementation
+5. B3 Acceptance
+6. M2 Chunking
+```
+
+**Superseded planning statements：**
+
+- 下方旧 `RagStageView` 与 `GET /rag/dossiers/{id}/stages/{stage}` 设计已被后续设计取代；当前入口为 Dataset Detail，且不存在 `RagStageView`。
+- 下方旧 M2 “fixed/recursive/structure/chapter” 四策略已由 ADR-0001 与 M2 Design v1.2.0 取代：Native Fixed、LangChain Fixed/Recursive、LlamaIndex 仅 Contract。
+- 下方 B2/B3 “尚未开始/等待 B2 授权”、200 tests、以及 Stage 模板描述均以本 amendment 为准。
+
+**Authoritative current references：**
+
+- [B3 Parser Design](../implementation/rag-lab-m1-b-b3-parser-design.md)
+- [M2 Chunking Design](../implementation/rag-lab-m2-chunking-design.md)
+- [B3 → M2 Contract](../implementation/rag-lab-b3-m2-implementation-contract.md)
+- [ADR-0001](../decisions/0001-chunking-providers-tokenizer-and-pages.md)
+- [Current Status Snapshot](../implementation/rag-lab-current-status-2026-11-30.md)
+
+---
+
 **状态：PARTIALLY IMPLEMENTED — M1-A 与 M1-B/B1 已实施并冻结；M1-B B2–B5 与后续阶段仍未完成。**
 
 - 文档版本：v0.3（最终定点修订，2026-11-25）
