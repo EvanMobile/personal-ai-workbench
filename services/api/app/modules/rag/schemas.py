@@ -11,6 +11,7 @@ from app.modules.rag.models import (
     RagDocument,
     RagDocumentBlock,
     RagDocumentSet,
+    RagSource,
 )
 
 
@@ -30,6 +31,28 @@ class DatasetList:
     total: int
     limit: int
     offset: int
+
+
+@dataclass(frozen=True)
+class SourceDTO:
+    id: str
+    dataset_id: str
+    original_filename: str
+    media_type: str
+    size_bytes: int
+    sha256: str
+    upload_status: str
+    parse_status: str
+    page_count: int | None
+    created_at: datetime
+    updated_at: datetime
+
+
+@dataclass(frozen=True)
+class SourceUploadResult:
+    source: SourceDTO
+    duplicate: bool
+    created: bool
 
 
 @dataclass(frozen=True)
@@ -96,6 +119,22 @@ def dataset_dto(model: RagDataset) -> DatasetDTO:
         name=model.name,
         description=model.description,
         status=model.status,
+        created_at=model.created_at,
+        updated_at=model.updated_at,
+    )
+
+
+def source_dto(model: RagSource) -> SourceDTO:
+    return SourceDTO(
+        id=model.id,
+        dataset_id=model.dataset_id,
+        original_filename=model.original_filename,
+        media_type=model.media_type,
+        size_bytes=model.size_bytes,
+        sha256=model.sha256,
+        upload_status=model.upload_status,
+        parse_status=model.parse_status,
+        page_count=model.page_count,
         created_at=model.created_at,
         updated_at=model.updated_at,
     )

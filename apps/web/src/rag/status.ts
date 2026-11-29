@@ -1,15 +1,5 @@
 import type { MessageKey } from '../i18n/messages'
-import type {
-  RagAttemptStatus,
-  RagJobStatus,
-  RagRunStatus,
-  RagStageStatus,
-  RagStepStatus,
-} from './types'
-
-type AnyStatus = RagRunStatus | RagStageStatus | RagJobStatus | RagStepStatus | RagAttemptStatus
-
-const STATUS_KEYS: Record<AnyStatus, MessageKey> = {
+const STATUS_KEYS: Record<string, MessageKey> = {
   not_started: 'rag.status.not_started',
   active: 'rag.status.active',
   pending: 'rag.status.pending',
@@ -21,15 +11,22 @@ const STATUS_KEYS: Record<AnyStatus, MessageKey> = {
   cancelled: 'rag.status.cancelled',
   skipped: 'rag.status.skipped',
   abandoned: 'rag.status.abandoned',
+  draft: 'rag.status.draft',
+  ingesting: 'rag.status.ingesting',
+  ready: 'rag.status.ready',
+  stored: 'rag.status.stored',
+  uploaded: 'rag.status.uploaded',
+  rejected: 'rag.status.rejected',
+  unknown: 'rag.status.unknown',
 }
 
 export type RagStatusTone = 'default' | 'accent' | 'success' | 'danger' | 'muted'
 
-export function ragStatusKey(status: AnyStatus): MessageKey {
-  return STATUS_KEYS[status]
+export function ragStatusKey(status: string): MessageKey {
+  return STATUS_KEYS[status] ?? 'rag.status.unknown'
 }
 
-export function ragStatusTone(status: AnyStatus): RagStatusTone {
+export function ragStatusTone(status: string): RagStatusTone {
   if (status === 'succeeded') return 'success'
   if (status === 'failed' || status === 'abandoned') return 'danger'
   if (status === 'running' || status === 'active') return 'accent'

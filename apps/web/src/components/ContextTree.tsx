@@ -96,8 +96,14 @@ export function ContextTree({ activeTab, openView, apiStatus }: ContextTreeProps
               <div className="tree-subtree">
                 <TreeLeaf
                   icon="database"
+                  label={t('nav.ragDatasets')}
+                  active={activeTab?.kind === 'rag-datasets' || activeTab?.kind === 'rag-dataset'}
+                  onClick={() => openView('rag-datasets')}
+                />
+                <TreeLeaf
+                  icon="folder"
                   label={t('nav.ragDossiers')}
-                  active={activeTab?.kind.startsWith('rag-') ?? false}
+                  active={activeTab?.kind === 'rag-dossiers' || activeTab?.kind === 'rag-dossier' || activeTab?.kind === 'rag-run'}
                   onClick={() => openView('rag-dossiers')}
                 />
               </div>

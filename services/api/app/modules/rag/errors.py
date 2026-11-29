@@ -41,3 +41,47 @@ class BlockOffsetInvalid(RagDomainError):
 
 class RagTransactionConflict(RagDomainError):
     """A mutating service was called with unrelated pending Session changes."""
+
+
+class SourceError(RagDomainError):
+    """Base error for B2 source upload/storage."""
+
+
+class DatasetNotWritable(SourceError):
+    """The Dataset status does not allow new Sources."""
+
+
+class SourceEmpty(SourceError):
+    """The uploaded file is empty."""
+
+
+class SourceTooLarge(SourceError):
+    """The uploaded file exceeds the configured B2 limit."""
+
+
+class SourceContentInvalid(SourceError):
+    """The file signature/content does not match the declared type."""
+
+
+class SourceUnsupportedType(SourceError):
+    """The uploaded file is not PDF or TXT."""
+
+
+class SourceStorageError(SourceError):
+    """The local storage adapter failed."""
+
+
+class SourcePersistenceError(SourceError):
+    """The Source DB row could not be persisted."""
+
+
+class SourceNotFound(SourceError):
+    """The requested Source does not exist."""
+
+
+class SourceFileMissing(SourceError):
+    """A Source row exists but its stored file is missing."""
+
+
+class SourceHashMismatch(SourceError):
+    """The stored file hash does not match the Source row."""

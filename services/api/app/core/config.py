@@ -23,6 +23,8 @@ class Settings:
     data_dir: Path
     upload_dir: Path
     artifact_dir: Path
+    rag_storage_dir: Path
+    rag_max_source_bytes: int
     llm_provider: str
     llm_model: str
     prompt_version: str
@@ -43,6 +45,12 @@ def get_settings() -> Settings:
         data_dir=data_dir,
         upload_dir=data_dir / "uploads",
         artifact_dir=data_dir / "artifacts",
+        rag_storage_dir=Path(
+            os.getenv("WORKBENCH_RAG_STORAGE_DIR", str(data_dir / "rag-storage"))
+        ),
+        rag_max_source_bytes=int(
+            os.getenv("RAG_MAX_SOURCE_BYTES", str(200 * 1024 * 1024))
+        ),
         llm_provider=os.getenv("LLM_PROVIDER", "mock").strip().lower(),
         llm_model=os.getenv("LLM_MODEL", "mock-digest-v1"),
         prompt_version=os.getenv("DIGEST_PROMPT_VERSION", "digest-v0.1"),
@@ -62,5 +70,10 @@ def get_settings() -> Settings:
 
 def ensure_data_dirs() -> None:
     settings = get_settings()
-    for path in (settings.data_dir, settings.upload_dir, settings.artifact_dir):
+    for path in (
+        settings.data_dir,
+        settings.upload_dir,
+        settings.artifact_dir,
+        settings.rag_storage_dir,
+    ):
         path.mkdir(parents=True, exist_ok=True)

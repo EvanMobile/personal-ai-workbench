@@ -9,6 +9,7 @@ import { useToast } from '../../components/Toast'
 import { EvidenceCapabilityChips } from '../../components/rag/EvidenceCapabilityChips'
 import { RagStatusBadge } from '../../components/rag/RagStatusBadge'
 import { ragStatusKey } from '../../rag/status'
+import { ragActionKey, ragStageKey } from '../../rag/labels'
 import { RunTimeline } from '../../components/rag/RunTimeline'
 import {
   EmptyState,
@@ -23,12 +24,6 @@ import { formatDateTime, relativeTime } from '../../utils'
 function newIdempotencyKey(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
   return `rag-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
-}
-
-function stageLabelKey(stage: string): 'rag.stage.dataset' | 'rag.stage.dossierRollup' | null {
-  if (stage === 'dataset') return 'rag.stage.dataset'
-  if (stage === 'dossier_rollup') return 'rag.stage.dossierRollup'
-  return null
 }
 
 export function RagDossierView({
@@ -136,7 +131,6 @@ export function RagDossierView({
               <Tag tone={dossier.status === 'active' ? 'success' : 'muted'}>
                 {t(dossier.status === 'active' ? 'rag.library.active' : 'rag.library.archived')}
               </Tag>
-              <span className="rag-cover-id">{dossier.id}</span>
             </div>
             <div className="rag-summary-grid">
               <div className="rag-summary-card">
@@ -180,7 +174,7 @@ export function RagDossierView({
                     <MicroLabel>{t('rag.dossier.blocking')}</MicroLabel>
                     <div className="tag-row">
                       {data.blocking.map((item) => (
-                        <Tag key={item} tone="danger">{item}</Tag>
+                        <Tag key={item} tone="danger">{t(ragActionKey(item))}</Tag>
                       ))}
                     </div>
                   </div>
@@ -190,7 +184,7 @@ export function RagDossierView({
                     <MicroLabel>{t('rag.dossier.nextActions')}</MicroLabel>
                     <div className="tag-row">
                       {data.next_actions.map((item) => (
-                        <Tag key={item} tone="muted">{item}</Tag>
+                        <Tag key={item} tone="muted">{t(ragActionKey(item))}</Tag>
                       ))}
                     </div>
                   </div>
@@ -213,30 +207,48 @@ export function RagDossierView({
                 </div>
                 <div>
                   <dt>{t('rag.dossier.lastRun')}</dt>
-                  <dd>{dossier.last_run ? `${dossier.last_run.stage} · ${t(ragStatusKey(dossier.last_run.status))}` : t('rag.common.never')}</dd>
+                  <dd>{dossier.last_run ? `${t(ragStageKey(dossier.last_run.stage))} · ${t(ragStatusKey(dossier.last_run.status))}` : t('rag.common.never')}</dd>
+                </div>
+              </dl>
+              <details className="rag-technical">
+                <summary>{t('rag.common.technicalDetails')}</summary>
+                <dl className="meta-list">
+                  <div>
+                    <dt>{t('rag.dossier.id')}</dt>
+                    <dd><code>{dossier.id}</code></dd>
+                  </div>
+                </dl>
+              </details>
+            </div>
+            <div className="panel-section">
+              <MicroLabel>{t('rag.dossier.worker')}</MicroLabel>
+              <dl className="meta-list">
+                <div>
+                  <dt>{t('rag.worker.status')}</dt>
+                  <dd>{t(worker.available ? 'rag.worker.available' : 'rag.worker.unavailable')}</dd>
                 </div>
                 <div>
                   <dt>{t('rag.dossier.workerAge')}</dt>
                   <dd>{worker.age_seconds === null ? t('rag.common.na') : t('rag.dossier.secondsAgo', { count: Math.round(worker.age_seconds) })}</dd>
                 </div>
               </dl>
-            </div>
-            <div className="panel-section">
-              <MicroLabel>{t('rag.dossier.worker')}</MicroLabel>
-              <dl className="meta-list">
-                <div>
-                  <dt>{t('rag.dossier.workerId')}</dt>
-                  <dd>{worker.worker_id ?? t('rag.common.na')}</dd>
-                </div>
-                <div>
-                  <dt>{t('rag.dossier.workerState')}</dt>
-                  <dd>{worker.state ?? t('rag.common.unknown')}</dd>
-                </div>
-                <div>
-                  <dt>{t('rag.dossier.workerJob')}</dt>
-                  <dd>{worker.current_job_id ?? t('rag.common.na')}</dd>
-                </div>
-              </dl>
+              <details className="rag-technical">
+                <summary>{t('rag.common.technicalDetails')}</summary>
+                <dl className="meta-list">
+                  <div>
+                    <dt>{t('rag.dossier.workerId')}</dt>
+                    <dd><code>{worker.worker_id ?? t('rag.common.na')}</code></dd>
+                  </div>
+                  <div>
+                    <dt>{t('rag.dossier.workerState')}</dt>
+                    <dd><code>{worker.state ?? t('rag.common.unknown')}</code></dd>
+                  </div>
+                  <div>
+                    <dt>{t('rag.dossier.workerJob')}</dt>
+                    <dd><code>{worker.current_job_id ?? t('rag.common.na')}</code></dd>
+                  </div>
+                </dl>
+              </details>
             </div>
           </aside>
         </div>
@@ -273,12 +285,11 @@ function RagStages({
       </div>
       <div className="rag-stage-grid">
         {data.stages.map((stage) => {
-          const labelKey = stageLabelKey(stage.stage_key)
           return (
             <div key={stage.stage_key} className="rag-stage-card">
               <div className="rag-stage-head">
                 <span className="rag-stage-name">
-                  {labelKey ? t(labelKey) : stage.stage_key}
+                  {t(ragStageKey(stage.stage_key))}
                 </span>
                 <RagStatusBadge status={stage.status} />
               </div>
@@ -292,7 +303,7 @@ function RagStages({
                   className="rag-stage-run"
                   onClick={() => openView('rag-run', { id: stage.latest_run!.id }, t('tabs.ragRun'))}
                 >
-                  {t('rag.dossier.latestRun')} {stage.latest_run.stage}
+                  {t('rag.dossier.latestRun')} {t(ragStageKey(stage.latest_run.stage))}
                   <Icon name="arrow-up-right" size={11} />
                 </button>
               )}

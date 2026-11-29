@@ -17,6 +17,19 @@ from app.modules.evaluation.errors import (
     RunNotFound,
     UnsupportedDossierRunKind,
 )
+from app.modules.rag.errors import (
+    DatasetNotFound,
+    DatasetNotWritable,
+    SourceContentInvalid,
+    SourceEmpty,
+    SourceFileMissing,
+    SourceHashMismatch,
+    SourceNotFound,
+    SourcePersistenceError,
+    SourceStorageError,
+    SourceTooLarge,
+    SourceUnsupportedType,
+)
 from app.modules.execution.errors import (
     IdempotencyConflict,
     RunIncomplete,
@@ -114,6 +127,68 @@ def to_http_error(exc: Exception) -> RagAPIError:
             status_code=409,
             code="RAG_EXECUTION_CONFLICT",
             message="The execution ownership changed before the request completed.",
+        )
+    if isinstance(exc, DatasetNotFound):
+        return RagAPIError(
+            status_code=404,
+            code="RAG_DATASET_NOT_FOUND",
+            message="RAG Dataset not found.",
+            details={"dataset_id": str(exc)},
+        )
+    if isinstance(exc, SourceNotFound):
+        return RagAPIError(
+            status_code=404,
+            code="RAG_SOURCE_NOT_FOUND",
+            message="RAG Source not found.",
+            details={"source_id": str(exc)},
+        )
+    if isinstance(exc, DatasetNotWritable):
+        return RagAPIError(
+            status_code=409,
+            code="RAG_DATASET_NOT_WRITABLE",
+            message="The Dataset status does not allow new Sources.",
+        )
+    if isinstance(exc, SourceEmpty):
+        return RagAPIError(
+            status_code=422,
+            code="RAG_SOURCE_EMPTY",
+            message="The uploaded file is empty.",
+        )
+    if isinstance(exc, SourceTooLarge):
+        return RagAPIError(
+            status_code=413,
+            code="RAG_SOURCE_TOO_LARGE",
+            message="The uploaded file exceeds the configured size limit.",
+        )
+    if isinstance(exc, SourceContentInvalid):
+        return RagAPIError(
+            status_code=422,
+            code="RAG_SOURCE_CONTENT_INVALID",
+            message="The file content does not match the declared type.",
+        )
+    if isinstance(exc, SourceUnsupportedType):
+        return RagAPIError(
+            status_code=415,
+            code="RAG_SOURCE_UNSUPPORTED_TYPE",
+            message="Only PDF and TXT sources are supported.",
+        )
+    if isinstance(exc, SourceFileMissing):
+        return RagAPIError(
+            status_code=409,
+            code="RAG_SOURCE_FILE_MISSING",
+            message="The Source exists in the database but its file is missing.",
+        )
+    if isinstance(exc, SourceHashMismatch):
+        return RagAPIError(
+            status_code=409,
+            code="RAG_SOURCE_HASH_MISMATCH",
+            message="The stored Source file does not match its SHA256.",
+        )
+    if isinstance(exc, (SourceStorageError, SourcePersistenceError)):
+        return RagAPIError(
+            status_code=500,
+            code="RAG_SOURCE_STORAGE_ERROR",
+            message="The Source could not be stored consistently.",
         )
     if isinstance(exc, EvaluationError):
         return RagAPIError(

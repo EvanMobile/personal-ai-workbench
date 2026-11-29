@@ -223,3 +223,44 @@ export interface RagEventPage {
   next_after_id: number
   has_more: boolean
 }
+
+export interface RagDatasetSummary {
+  id: string
+  name: string
+  description: string
+  status: string
+  created_at: string
+  updated_at: string
+}
+
+export interface RagDatasetList {
+  items: RagDatasetSummary[]
+  total: number
+  limit: number
+  offset: number
+}
+
+export interface RagSource {
+  id: string
+  dataset_id: string
+  original_filename: string
+  media_type: string
+  size_bytes: number
+  sha256: string
+  upload_status: string
+  parse_status: string
+  page_count: number | null
+  created_at: string
+  updated_at: string
+}
+
+export interface RagDatasetDetail {
+  dataset: RagDatasetSummary
+  sources: RagSource[]
+}
+
+export interface RagSourceUploadResponse {
+  source: RagSource
+  duplicate: boolean
+  created: boolean
+}

@@ -3,6 +3,14 @@ import type { OpenView } from '../../types'
 import { useRunPolling } from '../../rag/useRunPolling'
 import { RagStatusBadge } from '../../components/rag/RagStatusBadge'
 import { ragStatusKey } from '../../rag/status'
+import {
+  ragEventKey,
+  ragJobKey,
+  ragLevelKey,
+  ragPipelineKey,
+  ragStageKey,
+  ragStepKey,
+} from '../../rag/labels'
 import { EvidenceCapabilityChips } from '../../components/rag/EvidenceCapabilityChips'
 import { EvidenceStatePanel } from '../../components/rag/EvidenceStatePanel'
 import { Icon } from '../../components/Icon'
@@ -11,10 +19,9 @@ import {
   ErrorBanner,
   MicroLabel,
   Skeleton,
-  Tag,
   ViewHeader,
 } from '../../components/ui'
-import { formatDateTime, relativeTime, shortId } from '../../utils'
+import { formatDateTime, relativeTime } from '../../utils'
 import type { RagAttempt, RagEvent, RagJob, RagStep } from '../../rag/types'
 
 export function RagRunView({ runId, openView }: { runId: string; openView: OpenView }) {
@@ -61,8 +68,8 @@ export function RagRunView({ runId, openView }: { runId: string; openView: OpenV
       <div className="view-inner">
         <ViewHeader
           eyebrow={t('rag.run.eyebrow')}
-          title={`${t('rag.run.title')} · ${shortId(run.id, 10)}`}
-          description={`${run.stage} · ${run.pipeline}`}
+          title={t('rag.run.title')}
+          description={`${t(ragStageKey(run.stage))} · ${t(ragPipelineKey(run.pipeline))}`}
           back={{
             label: t('rag.run.backToDossier'),
             onClick: () => openView('rag-dossier', { id: run.scope_id }, t('tabs.ragDossier')),
@@ -113,7 +120,10 @@ export function RagRunView({ runId, openView }: { runId: string; openView: OpenV
             <MicroLabel>{t('rag.run.result')}</MicroLabel>
           </div>
           {data.result ? (
-            <pre className="rag-code-block">{JSON.stringify(data.result, null, 2)}</pre>
+            <details className="rag-technical">
+              <summary>{t('rag.common.technicalDetails')}</summary>
+              <pre className="rag-code-block">{JSON.stringify(data.result, null, 2)}</pre>
+            </details>
           ) : (
             <p className="rag-section-note">{t('rag.run.noResult')}</p>
           )}
@@ -123,20 +133,35 @@ export function RagRunView({ runId, openView }: { runId: string; openView: OpenV
               <p>{data.error_detail}</p>
             </div>
           )}
-          <dl className="meta-list rag-run-meta">
-            <div>
-              <dt>{t('rag.run.configHash')}</dt>
-              <dd>{shortId(data.config_hash, 16)}</dd>
-            </div>
-            <div>
-              <dt>{t('rag.run.fingerprint')}</dt>
-              <dd>{shortId(data.fingerprint, 16)}</dd>
-            </div>
-            <div>
-              <dt>{t('rag.run.parent')}</dt>
-              <dd>{data.parent_run_id ? shortId(data.parent_run_id, 16) : t('rag.common.na')}</dd>
-            </div>
-          </dl>
+          <details className="rag-technical">
+            <summary>{t('rag.common.technicalDetails')}</summary>
+            <dl className="meta-list rag-run-meta">
+              <div>
+                <dt>{t('rag.run.runId')}</dt>
+                <dd><code>{run.id}</code></dd>
+              </div>
+              <div>
+                <dt>{t('rag.run.rawStage')}</dt>
+                <dd><code>{run.stage}</code></dd>
+              </div>
+              <div>
+                <dt>{t('rag.run.rawPipeline')}</dt>
+                <dd><code>{run.pipeline}</code></dd>
+              </div>
+              <div>
+                <dt>{t('rag.run.configHash')}</dt>
+                <dd><code>{data.config_hash}</code></dd>
+              </div>
+              <div>
+                <dt>{t('rag.run.fingerprint')}</dt>
+                <dd><code>{data.fingerprint}</code></dd>
+              </div>
+              <div>
+                <dt>{t('rag.run.parent')}</dt>
+                <dd>{data.parent_run_id ? <code>{data.parent_run_id}</code> : t('rag.common.na')}</dd>
+              </div>
+            </dl>
+          </details>
         </section>
 
         <section className="rag-section">
@@ -182,7 +207,7 @@ function StepBlock({ step }: { step: RagStep }) {
     <div className="rag-step">
       <div className="rag-step-head">
         <span className="rag-step-ordinal">{String(step.ordinal).padStart(2, '0')}</span>
-        <span className="rag-step-name">{step.step_key}</span>
+        <span className="rag-step-name">{t(ragStepKey(step.step_key))}</span>
         <RagStatusBadge status={step.status} />
         <span className="rag-step-progress">
           {t('rag.run.processed', { processed: step.processed_count, failed: step.failed_count })}
@@ -206,8 +231,8 @@ function JobBlock({ job }: { job: RagJob }) {
   return (
     <div className="rag-job">
       <div className="rag-job-head">
-        <span className="rag-job-name">{job.job_key}</span>
-        <span className="rag-job-kind">{job.kind}</span>
+        <span className="rag-job-name">{t(ragJobKey(job.job_key))}</span>
+        <span className="rag-job-kind">{t(ragJobKey(job.kind))}</span>
         <RagStatusBadge status={job.status} />
         <span className="rag-job-attempts">
           {t('rag.run.attemptsCount', { used: job.attempts, max: job.max_attempts })}
@@ -234,25 +259,36 @@ function AttemptRow({ attempt }: { attempt: RagAttempt }) {
         {t('rag.run.attemptNo', { count: attempt.attempt_no })}
       </span>
       <RagStatusBadge status={attempt.status} />
-      <span className="rag-attempt-worker">{attempt.worker_id}</span>
       <span className="rag-attempt-time">
         {attempt.finished_at ? relativeTime(attempt.finished_at) : t('rag.run.running')}
       </span>
-      {attempt.error_code && <Tag tone="danger">{attempt.error_code}</Tag>}
+      {attempt.error_code && (
+        <details className="rag-inline-tech">
+          <summary>{t('rag.common.technicalDetails')}</summary>
+          <code>{attempt.error_code}</code>
+        </details>
+      )}
     </div>
   )
 }
 
 function EventList({ events }: { events: RagEvent[] }) {
+  const { t } = useI18n()
   return (
     <ol className="rag-event-list">
-      {events.map((event) => (
+      {events.map((event, index) => (
         <li key={event.id} className="rag-event-row">
-          <span className="rag-event-index">#{event.id}</span>
-          <span className={`rag-event-level rag-event-${event.level}`}>{event.level}</span>
+          <span className="rag-event-index">#{index + 1}</span>
+          <span className={`rag-event-level rag-event-${event.level}`}>
+            {t(ragLevelKey(event.level))}
+          </span>
           <span className="rag-event-main">
-            <span className="rag-event-type">{event.type}</span>
-            <span className="rag-event-message">{event.message}</span>
+            <span className="rag-event-type">{t(ragEventKey(event.type))}</span>
+            <details className="rag-inline-tech">
+              <summary>{t('rag.common.technicalDetails')}</summary>
+              <code>{event.id} · {event.type}</code>
+              <span>{event.message}</span>
+            </details>
           </span>
           <time className="rag-event-time" title={formatDateTime(event.created_at)}>
             {relativeTime(event.created_at)}

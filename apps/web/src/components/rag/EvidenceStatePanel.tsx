@@ -33,9 +33,12 @@ export function EvidenceStatePanel({ state }: { state: RagEvidenceState }) {
     <section className="rag-section rag-evidence-section">
       <div className="section-head">
         <MicroLabel>{t('rag.evidence.title')}</MicroLabel>
-        <span className="rag-readback-session">
-          {t('rag.evidence.readbackSession')}: <code>{state.readback_session}</code>
-        </span>
+        <details className="rag-inline-tech">
+          <summary>{t('rag.common.technicalDetails')}</summary>
+          <span className="rag-readback-session">
+            {t('rag.evidence.readbackSession')}: <code>{state.readback_session}</code>
+          </span>
+        </details>
       </div>
       <p className="rag-section-note">{t('rag.evidence.note')}</p>
       <div className="rag-evidence-grid">

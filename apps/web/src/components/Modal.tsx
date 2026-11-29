@@ -15,15 +15,24 @@ interface ModalProps {
 export function Modal({ title, eyebrow, onClose, children, footer, width = 'md' }: ModalProps) {
   const { t } = useI18n()
   const panelRef = useRef<HTMLDivElement>(null)
+  const onCloseRef = useRef(onClose)
+
+  // Keep the latest callback without re-running the mount effect.  The
+  // previous [onClose] dependency re-focused the panel on every parent render
+  // (for example on each keystroke), which stole focus from controlled inputs.
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') onCloseRef.current()
     }
     window.addEventListener('keydown', handleKey)
-    panelRef.current?.focus()
+    const panel = panelRef.current
+    if (panel && !panel.contains(document.activeElement)) panel.focus()
     return () => window.removeEventListener('keydown', handleKey)
-  }, [onClose])
+  }, [])
 
   return createPortal(
     <div

@@ -1,7 +1,8 @@
 import { useI18n } from '../../i18n'
 import type { OpenView } from '../../types'
 import type { RagRunSummary } from '../../rag/types'
-import { formatDateTime, relativeTime, shortId } from '../../utils'
+import { formatDateTime, relativeTime } from '../../utils'
+import { ragStageKey } from '../../rag/labels'
 import { EmptyState, MicroLabel } from '../ui'
 import { Icon } from '../Icon'
 import { RagStatusBadge } from './RagStatusBadge'
@@ -40,8 +41,7 @@ export function RunTimeline({
             >
               <span className="rag-run-line" aria-hidden="true" />
               <span className="rag-run-main">
-                <span className="rag-run-id">{shortId(run.id, 10)}</span>
-                <span className="rag-run-stage">{run.stage}</span>
+                <span className="rag-run-stage">{t(ragStageKey(run.stage))}</span>
                 <span className="rag-run-time" title={formatDateTime(run.updated_at)}>
                   {relativeTime(run.updated_at)}
                 </span>

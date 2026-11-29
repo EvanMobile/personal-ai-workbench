@@ -5798,3 +5798,347 @@ body.is-resizing * {
   .rag-dossier-grid { grid-template-columns: 1fr; }
   .rag-event-message { display: none; }
 }
+
+/* B2 Dataset source upload */
+.rag-inline-create {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(220px, 1.4fr) auto;
+  gap: 10px;
+  align-items: end;
+  margin: 0 0 22px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.rag-inline-create .field {
+  margin: 0;
+}
+
+.rag-upload-panel {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.rag-upload-panel > p {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.rag-upload-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rag-file-picker {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.rag-file-picker input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.rag-file-name {
+  min-width: 160px;
+  flex: 1;
+  color: var(--text-muted);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rag-progress {
+  position: relative;
+  height: 22px;
+  margin-top: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--panel-2);
+}
+
+.rag-progress-bar {
+  height: 100%;
+  background: var(--accent);
+  opacity: 0.55;
+  transition: width 120ms ease;
+}
+
+.rag-progress span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rag-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.rag-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.rag-table th,
+.rag-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.rag-table th {
+  color: var(--text-muted);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--panel-2);
+}
+
+.rag-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.rag-table td strong {
+  display: block;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.rag-sha {
+  display: inline-block;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.rag-muted {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.rag-empty-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 720px) {
+  .rag-inline-create {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* RAG semantic UI / collapsible technical metadata */
+.rag-technical,
+.rag-inline-tech {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.rag-technical > summary,
+.rag-inline-tech > summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  user-select: none;
+}
+
+.rag-technical > summary:hover,
+.rag-inline-tech > summary:hover {
+  color: var(--text);
+}
+
+.rag-technical .meta-list {
+  margin-top: 10px;
+}
+
+.rag-technical code,
+.rag-inline-tech code {
+  color: var(--text-muted);
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.rag-inline-tech > code,
+.rag-inline-tech > span {
+  display: block;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+
+.rag-event-main .rag-inline-tech {
+  margin-top: 3px;
+}
+
+.rag-readback-session {
+  margin-left: 0;
+}
+
+/* Dataset file-first import */
+.rag-import-panel {
+  margin: 0 0 24px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.rag-import-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.rag-import-head p {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.rag-import-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 128px;
+  padding: 20px;
+  border: 1px dashed var(--line);
+  border-radius: 9px;
+  background: var(--panel-2);
+  color: var(--text-muted);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.rag-import-dropzone:hover {
+  border-color: var(--accent);
+  background: var(--panel);
+}
+
+.rag-import-dropzone strong {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.rag-import-dropzone span {
+  font-size: 11px;
+}
+
+.rag-import-dropzone input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rag-import-file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-2);
+}
+
+.rag-import-file-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.rag-import-file-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rag-import-file-meta strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.rag-import-file-meta span,
+.rag-field-hint {
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.rag-import-name {
+  margin-top: 14px;
+}
+
+.rag-import-name .rag-field-hint {
+  display: block;
+  margin-top: 5px;
+}
+
+.rag-import-partial {
+  margin: 10px 0 0;
+  padding: 9px 10px;
+  border-radius: 6px;
+  color: var(--text-muted);
+  background: var(--panel-2);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.rag-import-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+@media (max-width: 620px) {
+  .rag-import-head,
+  .rag-import-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

@@ -13,6 +13,8 @@ const kindIcon: Record<ViewKind, IconName> = {
   pages: 'book',
   page: 'page',
   draft: 'file',
+  'rag-datasets': 'database',
+  'rag-dataset': 'database',
   'rag-dossiers': 'database',
   'rag-dossier': 'database',
   'rag-run': 'activity',

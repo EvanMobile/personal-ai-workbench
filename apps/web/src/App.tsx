@@ -29,6 +29,8 @@ import { HomeView } from './views/HomeView'
 import { PageReaderView } from './views/PageReaderView'
 import { PagesView } from './views/PagesView'
 import { PlaceholderView } from './views/PlaceholderView'
+import { RagDatasetView } from './views/rag/RagDatasetView'
+import { RagDatasetsView } from './views/rag/RagDatasetsView'
 import { RagDossiersView } from './views/rag/RagDossiersView'
 import { RagDossierView } from './views/rag/RagDossierView'
 import { RagRunView } from './views/rag/RagRunView'
@@ -68,6 +70,8 @@ const VIEW_KINDS = new Set<ViewKind>([
   'pages',
   'page',
   'draft',
+  'rag-datasets',
+  'rag-dataset',
   'rag-dossiers',
   'rag-dossier',
   'rag-run',
@@ -81,6 +85,7 @@ const SINGLETON_VIEWS = new Set<ViewKind>([
   'cards',
   'dossiers',
   'pages',
+  'rag-datasets',
   'rag-dossiers',
   'project-replay',
   'arsenal',
@@ -111,6 +116,10 @@ function defaultTitle(
       return params?.title ? `${t('tabs.page')} · ${params.title}` : t('tabs.page')
     case 'draft':
       return t('tabs.draft')
+    case 'rag-datasets':
+      return t('tabs.ragDatasets')
+    case 'rag-dataset':
+      return t('tabs.ragDataset')
     case 'rag-dossiers':
       return t('tabs.ragDossiers')
     case 'rag-dossier':
@@ -129,6 +138,148 @@ function defaultTitle(
 function viewTabId(kind: ViewKind, params?: ViewParams): string {
   if (SINGLETON_VIEWS.has(kind)) return kind
   return params?.id ? `${kind}:${params.id}` : `${kind}:unknown`
+}
+
+interface RouteState {
+  kind: ViewKind
+  params?: ViewParams
+}
+
+interface PawHistoryState {
+  paw?: boolean
+  title?: string
+}
+
+function decodeRouteId(value: string): string {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
+
+function routeFromLocation(): RouteState | null {
+  const path = window.location.hash.replace(/^#/, '').split('?')[0]
+  const parts = path.split('/').filter(Boolean)
+  if (parts.length === 0) return { kind: 'home' }
+  if (parts.length === 1) {
+    switch (parts[0]) {
+      case 'capture':
+        return { kind: 'capture' }
+      case 'cards':
+        return { kind: 'cards' }
+      case 'dossiers':
+        return { kind: 'dossiers' }
+      case 'pages':
+        return { kind: 'pages' }
+      case 'rag':
+        return null
+      case 'project-replay':
+        return { kind: 'project-replay' }
+      case 'arsenal':
+        return { kind: 'arsenal' }
+      default:
+        return null
+    }
+  }
+  if (parts.length === 2) {
+    const [head, rawId] = parts
+    const id = decodeRouteId(rawId)
+    if (head === 'cards') return { kind: 'card', params: { id } }
+    if (head === 'dossiers') return { kind: 'dossier', params: { id } }
+    if (head === 'pages') return { kind: 'page', params: { id } }
+    if (head === 'drafts') return { kind: 'draft', params: { id } }
+  }
+  if (parts.length === 3 && parts[0] === 'rag') {
+    const [, collection, rawId] = parts
+    const id = decodeRouteId(rawId)
+    if (collection === 'datasets') return { kind: 'rag-dataset', params: { id } }
+    if (collection === 'dossiers') return { kind: 'rag-dossier', params: { id } }
+    if (collection === 'runs') return { kind: 'rag-run', params: { id } }
+  }
+  if (parts.length === 2 && parts[0] === 'rag') {
+    if (parts[1] === 'datasets') return { kind: 'rag-datasets' }
+    if (parts[1] === 'dossiers') return { kind: 'rag-dossiers' }
+  }
+  return null
+}
+
+function pathForTab(kind: ViewKind, params?: ViewParams): string {
+  const id = params?.id ? encodeURIComponent(params.id) : ''
+  switch (kind) {
+    case 'home':
+      return '/'
+    case 'capture':
+      return '/capture'
+    case 'cards':
+      return '/cards'
+    case 'card':
+      return id ? `/cards/${id}` : '/cards'
+    case 'dossiers':
+      return '/dossiers'
+    case 'dossier':
+      return id ? `/dossiers/${id}` : '/dossiers'
+    case 'pages':
+      return '/pages'
+    case 'page':
+      return id ? `/pages/${id}` : '/pages'
+    case 'draft':
+      return id ? `/drafts/${id}` : '/drafts'
+    case 'rag-datasets':
+      return '/rag/datasets'
+    case 'rag-dataset':
+      return id ? `/rag/datasets/${id}` : '/rag/datasets'
+    case 'rag-dossiers':
+      return '/rag/dossiers'
+    case 'rag-dossier':
+      return id ? `/rag/dossiers/${id}` : '/rag/dossiers'
+    case 'rag-run':
+      return id ? `/rag/runs/${id}` : '/rag/dossiers'
+    case 'project-replay':
+      return '/project-replay'
+    case 'arsenal':
+      return '/arsenal'
+    default:
+      return '/'
+  }
+}
+
+function tabForRoute(
+  route: RouteState,
+  title: string | undefined,
+  t: (key: MessageKey) => string,
+): WorkspaceTab {
+  return {
+    id: viewTabId(route.kind, route.params),
+    kind: route.kind,
+    title: title?.trim() || defaultTitle(route.kind, route.params, t),
+    params: route.params,
+    closable: route.kind !== 'home',
+  }
+}
+
+function ensureTab(tabs: WorkspaceTab[], incoming: WorkspaceTab): WorkspaceTab[] {
+  if (tabs.some((tab) => tab.id === incoming.id)) return tabs
+  return [...tabs, incoming]
+}
+
+function readHistoryTitle(): string | undefined {
+  const state = window.history.state as PawHistoryState | null
+  return state?.paw && typeof state.title === 'string' ? state.title : undefined
+}
+
+function writeHistory(
+  tab: WorkspaceTab,
+  title: string | undefined,
+  replace: boolean,
+): void {
+  const path = pathForTab(tab.kind, tab.params)
+  const state: PawHistoryState = { paw: true, title: title?.trim() || tab.title }
+  if (replace) {
+    window.history.replaceState(state, '', `#${path}`)
+  } else {
+    window.history.pushState(state, '', `#${path}`)
+  }
 }
 
 function readJson<T>(key: string): T | null {
@@ -203,7 +354,13 @@ function readLayout(): LayoutState {
 export default function App() {
   const { notify } = useToast()
   const { locale, t } = useI18n()
-  const [boot] = useState(readWorkspace)
+  const [boot] = useState(() => {
+    const workspace = readWorkspace()
+    const route = routeFromLocation()
+    if (!route) return workspace
+    const tab = tabForRoute(route, readHistoryTitle(), t)
+    return { tabs: ensureTab(workspace.tabs, tab), activeId: tab.id }
+  })
   const [layout, setLayout] = useState<LayoutState>(readLayout)
   const [tabs, setTabs] = useState<WorkspaceTab[]>(boot.tabs)
   const [activeId, setActiveId] = useState(boot.activeId)
@@ -234,6 +391,10 @@ export default function App() {
         return t('tabs.pages')
       case 'draft':
         return t('tabs.draft')
+      case 'rag-datasets':
+        return t('tabs.ragDatasets')
+      case 'rag-dataset':
+        return tab.title || t('tabs.ragDataset')
       case 'rag-dossiers':
         return t('tabs.ragDossiers')
       case 'rag-dossier':
@@ -261,6 +422,12 @@ export default function App() {
     // tabTitle is derived from the active tab and current locale.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, locale])
+
+  useEffect(() => {
+    // Normalize the initial URL without creating an extra history entry.
+    writeHistory(activeTab, tabTitle(activeTab), true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const checkApi = useCallback(async (quiet = false) => {
     if (!quiet) setApiStatus('checking')
@@ -309,6 +476,14 @@ export default function App() {
     })
     setActiveId(id)
     setImmersive(false)
+    const nextTab: WorkspaceTab = {
+      id,
+      kind,
+      title: resolvedTitle,
+      params,
+      closable: kind !== 'home',
+    }
+    writeHistory(nextTab, resolvedTitle, window.location.hash === `#${pathForTab(kind, params)}`)
   }, [t])
 
   const closeTab = useCallback(
@@ -318,11 +493,12 @@ export default function App() {
       let remaining = tabs.filter((item) => item.id !== id)
       if (remaining.length === 0) remaining = [HOME_TAB]
 
+      let nextActiveId = activeId
       if (activeId === id) {
         if (tab.kind === 'page') {
           const pagesTab = remaining.find((item) => item.kind === 'pages')
           if (pagesTab) {
-            setActiveId(pagesTab.id)
+            nextActiveId = pagesTab.id
           } else {
             const newPagesTab: WorkspaceTab = {
               id: 'pages',
@@ -331,20 +507,61 @@ export default function App() {
               closable: true,
             }
             remaining = [...remaining, newPagesTab]
-            setActiveId(newPagesTab.id)
+            nextActiveId = newPagesTab.id
           }
         } else {
           const index = tabs.findIndex((item) => item.id === id)
           const fallback = remaining[Math.max(0, index - 1)] ?? remaining[0]
-          setActiveId(fallback.id)
+          nextActiveId = fallback.id
         }
+        setActiveId(nextActiveId)
       }
 
       setTabs(remaining)
       setImmersive(false)
+      if (nextActiveId !== activeId) {
+        const nextTab = remaining.find((item) => item.id === nextActiveId) ?? remaining[0] ?? HOME_TAB
+        writeHistory(nextTab, tabTitle(nextTab), true)
+      }
     },
     [activeId, tabs, t],
   )
+
+  const selectTab = useCallback(
+    (id: string) => {
+      const tab = tabs.find((item) => item.id === id)
+      if (!tab) return
+      setActiveId(id)
+      setImmersive(false)
+      writeHistory(tab, tabTitle(tab), true)
+    },
+    [tabs, t],
+  )
+
+  const restoreFromLocation = useCallback(() => {
+    const route = routeFromLocation()
+    if (!route) {
+      setTabs((previous) => ensureTab(previous, HOME_TAB))
+      setActiveId(HOME_TAB.id)
+      setImmersive(false)
+      writeHistory(HOME_TAB, t('tabs.workbench'), true)
+      return
+    }
+    const tab = tabForRoute(route, readHistoryTitle(), t)
+    setTabs((previous) => ensureTab(previous, tab))
+    setActiveId(tab.id)
+    setImmersive(false)
+  }, [t])
+
+  useEffect(() => {
+    const handleLocation = () => restoreFromLocation()
+    window.addEventListener('popstate', handleLocation)
+    window.addEventListener('hashchange', handleLocation)
+    return () => {
+      window.removeEventListener('popstate', handleLocation)
+      window.removeEventListener('hashchange', handleLocation)
+    }
+  }, [restoreFromLocation])
 
   const startResize = (
     side: 'left' | 'right',
@@ -500,10 +717,7 @@ export default function App() {
           <TabStrip
             tabs={displayTabs}
             activeId={activeTab.id}
-            onSelect={(id) => {
-              setActiveId(id)
-              setImmersive(false)
-            }}
+            onSelect={selectTab}
             onClose={closeTab}
             onNewCapture={() => openView('capture')}
           />
@@ -671,6 +885,14 @@ function renderTab(
       ) : (
         <MissingTarget openView={openView} kind="draft" />
       )
+    case 'rag-datasets':
+      return <RagDatasetsView openView={openView} />
+    case 'rag-dataset':
+      return id ? (
+        <RagDatasetView datasetId={id} openView={openView} />
+      ) : (
+        <MissingTarget openView={openView} kind="rag-dataset" />
+      )
     case 'rag-dossiers':
       return <RagDossiersView openView={openView} />
     case 'rag-dossier':
@@ -698,7 +920,7 @@ function MissingTarget({
   kind,
   openView,
 }: {
-  kind: 'card' | 'dossier' | 'page' | 'draft' | 'rag-dossier' | 'rag-run'
+  kind: 'card' | 'dossier' | 'page' | 'draft' | 'rag-dataset' | 'rag-dossier' | 'rag-run'
   openView: OpenView
 }) {
   const { t } = useI18n()
@@ -707,6 +929,7 @@ function MissingTarget({
     dossier: 'tabs.dossier',
     page: 'tabs.page',
     draft: 'tabs.draft',
+    'rag-dataset': 'tabs.ragDataset',
     'rag-dossier': 'tabs.ragDossier',
     'rag-run': 'tabs.ragRun',
   } as const

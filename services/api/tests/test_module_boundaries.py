@@ -81,7 +81,7 @@ RULES: tuple[Rule, ...] = (
         "M01",
         "M03",
         M03_FUTURE_ROOTS,
-        (),
+        ("app.modules.rag.errors",),
         "M01 must not pre-depend on the future M03 implementation.",
         (),
     ),
@@ -116,7 +116,12 @@ RULES: tuple[Rule, ...] = (
         "M06",
         "M03",
         M03_FUTURE_ROOTS,
-        (),
+        (
+            "app.modules.rag.services",
+            "app.modules.rag.schemas",
+            "app.modules.rag.errors",
+            "app.modules.rag.storage",
+        ),
         "M06 must use a future M03 public API, not its internal implementation.",
     ),
     Rule(

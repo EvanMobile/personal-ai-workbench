@@ -30,6 +30,20 @@ export function RagDossiersView({ openView }: { openView: OpenView }) {
   const [creating, setCreating] = useState(false)
   const [createError, setCreateError] = useState<string | null>(null)
 
+  const openCreate = () => {
+    setTitle(t('rag.library.defaultTitle'))
+    setDescription(t('rag.library.defaultDescription'))
+    setCreateError(null)
+    setCreateOpen(true)
+  }
+
+  const closeCreate = () => {
+    setCreateOpen(false)
+    setCreateError(null)
+    setTitle('')
+    setDescription('')
+  }
+
   const dossiers = data?.items ?? []
 
   const create = async (event: FormEvent) => {
@@ -39,9 +53,7 @@ export function RagDossiersView({ openView }: { openView: OpenView }) {
     setCreateError(null)
     try {
       const created = await ragApi.createDossier(title.trim(), description.trim())
-      setCreateOpen(false)
-      setTitle('')
-      setDescription('')
+      closeCreate()
       notify(t('rag.dossier.created'), 'success')
       reload()
       openView('rag-dossier', { id: created.id }, created.title)
@@ -67,7 +79,7 @@ export function RagDossiersView({ openView }: { openView: OpenView }) {
               <button
                 type="button"
                 className="button primary"
-                onClick={() => setCreateOpen(true)}
+                onClick={openCreate}
               >
                 <Icon name="plus" size={13} /> {t('rag.library.new')}
               </button>
@@ -164,16 +176,13 @@ export function RagDossiersView({ openView }: { openView: OpenView }) {
         <Modal
           title={t('rag.library.createTitle')}
           eyebrow={t('rag.library.eyebrow')}
-          onClose={() => {
-            setCreateOpen(false)
-            setCreateError(null)
-          }}
+          onClose={closeCreate}
           footer={
             <>
               <button
                 type="button"
                 className="button ghost"
-                onClick={() => setCreateOpen(false)}
+                onClick={closeCreate}
               >
                 {t('common.cancel')}
               </button>
@@ -188,14 +197,16 @@ export function RagDossiersView({ openView }: { openView: OpenView }) {
             </>
           }
         >
-          <form id="create-rag-dossier-form" className="modal-form" onSubmit={create}>
+          <form id="create-rag-dossier-form" className="modal-form" autoComplete="off" onSubmit={create}>
             <div className="field">
               <label className="field-label" htmlFor="rag-dossier-title">
                 {t('rag.dossier.titleField')}
               </label>
               <input
                 id="rag-dossier-title"
+                name="rag-dossier-title"
                 className="input"
+                autoComplete="off"
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
                 placeholder={t('rag.dossier.titlePlaceholder')}
@@ -208,7 +219,9 @@ export function RagDossiersView({ openView }: { openView: OpenView }) {
               </label>
               <textarea
                 id="rag-dossier-description"
+                name="rag-dossier-description"
                 className="textarea"
+                autoComplete="off"
                 rows={3}
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}

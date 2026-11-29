@@ -273,3 +273,57 @@ class ErrorResponse(APIModel):
     message: str
     recoverable: bool
     details: dict[str, Any] | None = None
+
+
+class DatasetCreateRequest(APIModel):
+    name: str = Field(min_length=1, max_length=200)
+    description: str = Field(default="", max_length=2000)
+
+    @field_validator("name")
+    @classmethod
+    def name_must_not_be_blank(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("name must not be blank")
+        return cleaned
+
+
+class DatasetSchema(APIModel):
+    id: str
+    name: str
+    description: str
+    status: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class DatasetListSchema(APIModel):
+    items: list[DatasetSchema]
+    total: int
+    limit: int
+    offset: int
+
+
+class SourceSchema(APIModel):
+    id: str
+    dataset_id: str
+    original_filename: str
+    media_type: str
+    size_bytes: int
+    sha256: str
+    upload_status: str
+    parse_status: str
+    page_count: int | None
+    created_at: datetime
+    updated_at: datetime
+
+
+class DatasetDetailSchema(APIModel):
+    dataset: DatasetSchema
+    sources: list[SourceSchema]
+
+
+class SourceUploadResponse(APIModel):
+    source: SourceSchema
+    duplicate: bool
+    created: bool

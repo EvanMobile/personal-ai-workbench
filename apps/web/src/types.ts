@@ -221,6 +221,8 @@ export type ViewKind =
   | 'pages'
   | 'page'
   | 'draft'
+  | 'rag-datasets'
+  | 'rag-dataset'
   | 'rag-dossiers'
   | 'rag-dossier'
   | 'rag-run'
