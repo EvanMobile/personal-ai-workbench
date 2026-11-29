@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 from typing import Any
 
 from sqlalchemy.orm import Session
 
+from app.core.canonical_json import legacy_json_fingerprint
 from app.modules.rag.errors import (
     DatasetNotFound,
     DocumentSetNotFound,
@@ -31,13 +30,8 @@ _ALLOWED_TRANSITIONS: dict[str, frozenset[str]] = {
 
 
 def _config_hash(parser_config: dict[str, Any]) -> str:
-    canonical = json.dumps(
-        parser_config,
-        ensure_ascii=False,
-        sort_keys=True,
-        separators=(",", ":"),
-    )
-    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    # Compatibility: config_hash is an existing persisted field.
+    return legacy_json_fingerprint(parser_config)
 
 
 class DocumentSetService:

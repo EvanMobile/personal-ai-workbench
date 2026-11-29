@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 import logging
 from typing import Any
 
@@ -33,6 +31,7 @@ from app.modules.execution.read_models import (
     WorkerSnapshot,
 )
 from app.modules.execution.runtime import read_worker_snapshot
+from app.core.canonical_json import legacy_json_fingerprint
 from app.core.db import SessionLocal
 
 DOSSIER_SCOPE_TYPE = "rag_dossier"
@@ -70,13 +69,8 @@ def _read_evidence_state(run_id: str) -> EvidenceState:
 
 
 def _canonical_hash(payload: dict[str, Any]) -> str:
-    canonical = json.dumps(
-        payload,
-        ensure_ascii=False,
-        sort_keys=True,
-        separators=(",", ":"),
-    )
-    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    # Compatibility name: this hash is persisted in existing Run fields.
+    return legacy_json_fingerprint(payload)
 
 
 class ExecutionFacade:

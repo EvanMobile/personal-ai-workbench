@@ -1,22 +1,23 @@
 """PostgreSQL-backed execution lifecycle service.
 
 This module is deliberately synchronous and RAG-agnostic.  It owns the
-transaction boundaries for claim/heartbeat/result/recovery and the pure
-Step/Run aggregation calls.  It never imports M03 or M06.
+default transaction boundaries for claim/heartbeat/result/recovery and the
+pure Step/Run aggregation calls.  Shared-UoW callers can take ownership of
+COMMIT for batch creation and result finish.  It never imports M03 or M06.
 """
 
 from __future__ import annotations
 
-import hashlib
-import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Any
+from typing import Any, Sequence
 
 from sqlalchemy import case, exists, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.canonical_json import fingerprint as canonical_fingerprint
+from app.core.canonical_json import legacy_json_fingerprint
 from app.core.utils import new_id, utcnow
 from app.modules.execution.aggregation import aggregate_statuses, has_non_terminal
 from app.modules.execution.config import ExecutionConfig
@@ -63,6 +64,25 @@ class RunCreationResult:
 
 
 @dataclass(frozen=True)
+class JobSpec:
+    """A job in a batch creation request; order is normalized by job_key."""
+
+    job_key: str
+    kind: str
+    payload: dict[str, Any] = field(default_factory=dict)
+    max_attempts: int = 3
+
+
+@dataclass(frozen=True)
+class RunCreationBatchResult:
+    run_id: str
+    step_id: str
+    job_ids: tuple[str, ...]
+    reused: bool
+    run: RunSummary
+
+
+@dataclass(frozen=True)
 class ClaimedJob:
     job_id: str
     run_id: str
@@ -75,14 +95,13 @@ class ClaimedJob:
 
 
 def payload_hash(payload: dict[str, Any]) -> str:
-    """Canonical JSON SHA-256 used for Run idempotency comparison."""
-    canonical = json.dumps(
-        payload,
-        ensure_ascii=False,
-        sort_keys=True,
-        separators=(",", ":"),
-    )
-    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    """Legacy Run idempotency hash API for existing persisted fields.
+
+    This deliberately retains the pre-JCS ``json.dumps`` semantics so an
+    existing idempotency key cannot silently change meaning.  New creation
+    fingerprints use :func:`app.core.canonical_json.fingerprint`.
+    """
+    return legacy_json_fingerprint(payload)
 
 
 def create_run(
@@ -256,6 +275,273 @@ def _existing_creation(
         step_id=step.id,
         job_id=job.id,
         reused=True,
+        run=_run_summary(run),
+    )
+
+
+def _normalize_job_specs(jobs: Sequence[JobSpec]) -> tuple[JobSpec, ...]:
+    specs = tuple(jobs)
+    if not specs:
+        raise ValueError("jobs must not be empty")
+    seen: set[str] = set()
+    for spec in specs:
+        if not isinstance(spec, JobSpec):
+            raise TypeError("jobs must contain JobSpec instances")
+        if spec.job_key in seen:
+            raise ValueError(f"duplicate job_key: {spec.job_key}")
+        seen.add(spec.job_key)
+        if not isinstance(spec.payload, dict):
+            raise ValueError(f"job {spec.job_key!r} payload must be a dict")
+        if spec.max_attempts < 1:
+            raise ValueError(f"job {spec.job_key!r} max_attempts must be >= 1")
+    return tuple(sorted(specs, key=lambda spec: spec.job_key))
+
+
+def creation_fingerprint(
+    *,
+    scope_type: str,
+    scope_id: str,
+    pipeline: str,
+    stage: str,
+    config_snapshot: dict[str, Any],
+    config_hash: str,
+    fingerprint: str,
+    parent_run_id: str | None,
+    step_key: str,
+    ordinal: int,
+    jobs: Sequence[JobSpec],
+) -> str:
+    """Fingerprint the complete Run + Step + Job request.
+
+    ``app_git_sha`` is intentionally absent: it is execution-audit metadata,
+    not part of the business request identity.
+    """
+    specs = _normalize_job_specs(jobs)
+    return canonical_fingerprint(
+        {
+            "run": {
+                "scope_type": scope_type,
+                "scope_id": scope_id,
+                "pipeline": pipeline,
+                "stage": stage,
+                "config_snapshot": config_snapshot,
+                "config_hash": config_hash,
+                "fingerprint": fingerprint,
+                "parent_run_id": parent_run_id,
+            },
+            "step": {"step_key": step_key, "ordinal": ordinal},
+            "jobs": [
+                {
+                    "job_key": spec.job_key,
+                    "kind": spec.kind,
+                    "payload": spec.payload,
+                    "max_attempts": spec.max_attempts,
+                }
+                for spec in specs
+            ],
+        }
+    )
+
+
+def _existing_batch_creation(
+    session: Session,
+    *,
+    run: ExecutionRun,
+    step_key: str,
+    specs: Sequence[JobSpec],
+) -> RunCreationBatchResult:
+    step = session.scalar(
+        select(ExecutionStep).where(
+            ExecutionStep.run_id == run.id,
+            ExecutionStep.step_key == step_key,
+        )
+    )
+    if step is None:
+        raise RunIncomplete(run.id, "step")
+
+    rows = list(
+        session.scalars(
+            select(ExecutionJob).where(ExecutionJob.run_id == run.id)
+        ).all()
+    )
+    by_key = {job.job_key: job for job in rows}
+    expected = {spec.job_key for spec in specs}
+    missing = sorted(expected - set(by_key))
+    if missing:
+        raise RunIncomplete(run.id, f"job:{missing[0]}")
+    extra = sorted(set(by_key) - expected)
+    if extra:
+        raise RunIncomplete(run.id, f"job:{extra[0]}")
+
+    for spec in specs:
+        job = by_key[spec.job_key]
+        if job.step_id != step.id:
+            raise RunIncomplete(run.id, f"job:{spec.job_key}")
+        if (
+            job.kind != spec.kind
+            or job.payload != spec.payload
+            or job.max_attempts != spec.max_attempts
+        ):
+            raise IdempotencyConflict(
+                "idempotency key reused with a different job definition"
+            )
+
+    ordered = sorted(specs, key=lambda spec: spec.job_key)
+    return RunCreationBatchResult(
+        run_id=run.id,
+        step_id=step.id,
+        job_ids=tuple(by_key[spec.job_key].id for spec in ordered),
+        reused=True,
+        run=_run_summary(run),
+    )
+
+
+def create_run_with_step_jobs(
+    session: Session,
+    *,
+    scope_type: str,
+    scope_id: str,
+    pipeline: str,
+    stage: str,
+    config_snapshot: dict[str, Any],
+    config_hash: str,
+    fingerprint: str,
+    step_key: str,
+    ordinal: int,
+    jobs: Sequence[JobSpec],
+    idempotency_key: str | None = None,
+    parent_run_id: str | None = None,
+    app_git_sha: str | None = None,
+    now: datetime | None = None,
+    commit: bool = True,
+) -> RunCreationBatchResult:
+    """Create Run + Step + all Jobs as one complete set.
+
+    Run/Step/Jobs are inserted inside a SAVEPOINT.  The savepoint protects only
+    this aggregate; an outer M06 Unit of Work is retained and remains usable
+    after a uniqueness conflict.  ``commit=False`` lets the caller own COMMIT.
+
+    Callers must treat pre-existing pending Session changes as part of their
+    outer UoW: ``begin_nested()`` may flush those changes before creating the
+    SAVEPOINT.  This function never rolls back the outer transaction itself.
+    """
+    specs = _normalize_job_specs(jobs)
+    computed_fingerprint = creation_fingerprint(
+        scope_type=scope_type,
+        scope_id=scope_id,
+        pipeline=pipeline,
+        stage=stage,
+        config_snapshot=config_snapshot,
+        config_hash=config_hash,
+        fingerprint=fingerprint,
+        parent_run_id=parent_run_id,
+        step_key=step_key,
+        ordinal=ordinal,
+        jobs=specs,
+    )
+    now = now or utcnow()
+
+    existing = _find_idempotent_run(
+        session,
+        scope_type=scope_type,
+        scope_id=scope_id,
+        idempotency_key=idempotency_key,
+    )
+    if existing is not None:
+        if existing.idempotency_payload_hash != computed_fingerprint:
+            raise IdempotencyConflict(
+                "idempotency key reused with a different creation fingerprint"
+            )
+        return _existing_batch_creation(
+            session, run=existing, step_key=step_key, specs=specs
+        )
+
+    run = ExecutionRun(
+        id=new_id("rrun"),
+        scope_type=scope_type,
+        scope_id=scope_id,
+        pipeline=pipeline,
+        stage=stage,
+        status="queued",
+        config_snapshot=config_snapshot,
+        config_hash=config_hash,
+        fingerprint=fingerprint,
+        idempotency_key=idempotency_key,
+        idempotency_payload_hash=(
+            computed_fingerprint if idempotency_key is not None else None
+        ),
+        parent_run_id=parent_run_id,
+        app_git_sha=app_git_sha,
+    )
+    step = ExecutionStep(
+        id=new_id("rstp"),
+        run_id=run.id,
+        step_key=step_key,
+        ordinal=ordinal,
+        status="pending",
+        progress=0,
+        processed_count=0,
+        failed_count=0,
+    )
+    created_jobs = tuple(
+        ExecutionJob(
+            id=new_id("rjob"),
+            run_id=run.id,
+            step_id=step.id,
+            job_key=spec.job_key,
+            kind=spec.kind,
+            status="queued",
+            payload=dict(spec.payload),
+            attempts=0,
+            max_attempts=spec.max_attempts,
+            lease_token=0,
+            available_at=now,
+            processed_count=0,
+            failed_count=0,
+        )
+        for spec in specs
+    )
+
+    try:
+        with session.begin_nested():
+            session.add(run)
+            session.flush()
+            session.add(step)
+            session.flush()
+            session.add_all(created_jobs)
+            session.flush()
+    except IntegrityError:
+        if idempotency_key is None:
+            raise
+        existing = _find_idempotent_run(
+            session,
+            scope_type=scope_type,
+            scope_id=scope_id,
+            idempotency_key=idempotency_key,
+        )
+        if existing is None:
+            raise
+        if existing.idempotency_payload_hash != computed_fingerprint:
+            raise IdempotencyConflict(
+                "idempotency key reused with a different creation fingerprint"
+            ) from None
+        return _existing_batch_creation(
+            session, run=existing, step_key=step_key, specs=specs
+        )
+    if commit:
+        try:
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
+        session.refresh(run)
+
+    ordered_jobs = sorted(created_jobs, key=lambda job: job.job_key)
+    return RunCreationBatchResult(
+        run_id=run.id,
+        step_id=step.id,
+        job_ids=tuple(job.id for job in ordered_jobs),
+        reused=False,
         run=_run_summary(run),
     )
 
@@ -631,6 +917,56 @@ def _lock_current_attempt(
     )
 
 
+def lock_current_job_lease(
+    session: Session,
+    *,
+    job_id: str,
+    lease_token: int,
+    attempt_id: str,
+    now: datetime | None = None,
+) -> tuple[ExecutionJob, ExecutionJobAttempt]:
+    """Lock and validate the current Job + Attempt lease in the caller's UoW.
+
+    The caller owns commit/rollback.  This helper intentionally does neither,
+    so a business persistence layer can perform a fenced write and an M05
+    execution-state update in one transaction.  Lock order is Job → Attempt.
+    """
+    now = now or utcnow()
+    job = _lock_current_job(
+        session, job_id=job_id, lease_token=lease_token, now=now
+    )
+    if job is None:
+        raise StaleLease("lease/token no longer owns this job attempt")
+    attempt = _lock_current_attempt(
+        session, job_id=job_id, attempt_id=attempt_id, lease_token=lease_token
+    )
+    if attempt is None:
+        raise StaleLease("lease/token no longer owns this job attempt")
+    return job, attempt
+
+
+def assert_current_job_lease(
+    session: Session,
+    *,
+    job_id: str,
+    lease_token: int,
+    attempt_id: str,
+    now: datetime | None = None,
+) -> tuple[ExecutionJob, ExecutionJobAttempt]:
+    """Re-lock and re-validate the current lease without committing.
+
+    This is the same validation as :func:`lock_current_job_lease`; it exists as
+    a separate name for callers that validate again immediately before commit.
+    """
+    return lock_current_job_lease(
+        session,
+        job_id=job_id,
+        lease_token=lease_token,
+        attempt_id=attempt_id,
+        now=now,
+    )
+
+
 def _commit_cancelled_job(
     session: Session,
     *,
@@ -640,6 +976,7 @@ def _commit_cancelled_job(
     processed_count: int,
     failed_count: int,
     detail: str,
+    commit: bool = True,
 ) -> ExecutionJob:
     """Commit cancellation after the Job lock proves Cancel won the race."""
     attempt.status = "cancelled"
@@ -671,8 +1008,11 @@ def _commit_cancelled_job(
     )
     _refresh_step(session, step_id=job.step_id, run_id=job.run_id)
     _refresh_run(session, run_id=job.run_id)
-    session.commit()
-    session.refresh(job)
+    if commit:
+        session.commit()
+        session.refresh(job)
+    else:
+        session.flush()
     return job
 
 
@@ -684,16 +1024,25 @@ def finish_job(
     attempt_id: str,
     result: StepResult,
     now: datetime | None = None,
+    commit: bool = True,
 ) -> ExecutionJob:
-    """Commit a handler result only if the caller still owns the lease."""
+    """Commit a handler result only if the caller still owns the lease.
+
+    ``commit=False`` keeps the execution update in the caller's transaction,
+    allowing a business result write and the M05 finish to commit atomically.
+    """
     now = now or utcnow()
-    job = _lock_current_job(session, job_id=job_id, lease_token=lease_token, now=now)
-    attempt = _lock_current_attempt(
-        session, job_id=job_id, attempt_id=attempt_id, lease_token=lease_token
-    )
-    if job is None or attempt is None:
+    try:
+        job, attempt = lock_current_job_lease(
+            session,
+            job_id=job_id,
+            lease_token=lease_token,
+            attempt_id=attempt_id,
+            now=now,
+        )
+    except StaleLease:
         session.rollback()
-        raise StaleLease("lease/token no longer owns this job attempt")
+        raise
 
     # Cancel and Finish both lock the Job row.  Whichever locks first wins.
     # If Cancel already committed, never let a late Handler result overwrite it.
@@ -706,6 +1055,7 @@ def finish_job(
             processed_count=result.processed_count,
             failed_count=result.failed_count,
             detail="cancel requested before result commit",
+            commit=commit,
         )
 
     attempt.finished_at = now
@@ -747,8 +1097,11 @@ def finish_job(
         run = session.get(ExecutionRun, job.run_id)
         if run is not None:
             run.result = result.result
-    session.commit()
-    session.refresh(job)
+    if commit:
+        session.commit()
+        session.refresh(job)
+    else:
+        session.flush()
     return job
 
 
@@ -763,16 +1116,21 @@ def fail_job(
     retryable: bool,
     config: ExecutionConfig,
     now: datetime | None = None,
+    commit: bool = True,
 ) -> ExecutionJob:
     """Mark an Attempt failed and either requeue with backoff or fail the Job."""
     now = now or utcnow()
-    job = _lock_current_job(session, job_id=job_id, lease_token=lease_token, now=now)
-    attempt = _lock_current_attempt(
-        session, job_id=job_id, attempt_id=attempt_id, lease_token=lease_token
-    )
-    if job is None or attempt is None:
+    try:
+        job, attempt = lock_current_job_lease(
+            session,
+            job_id=job_id,
+            lease_token=lease_token,
+            attempt_id=attempt_id,
+            now=now,
+        )
+    except StaleLease:
         session.rollback()
-        raise StaleLease("lease/token no longer owns this job attempt")
+        raise
 
     if job.cancel_requested_at is not None:
         return _commit_cancelled_job(
@@ -783,6 +1141,7 @@ def fail_job(
             processed_count=job.processed_count,
             failed_count=job.failed_count,
             detail="cancel requested before failure commit",
+            commit=commit,
         )
 
     attempt.status = "failed"
@@ -818,8 +1177,11 @@ def fail_job(
     )
     _refresh_step(session, step_id=job.step_id, run_id=job.run_id)
     _refresh_run(session, run_id=job.run_id)
-    session.commit()
-    session.refresh(job)
+    if commit:
+        session.commit()
+        session.refresh(job)
+    else:
+        session.flush()
     return job
 
 
@@ -834,11 +1196,15 @@ def abandon_for_shutdown(
 ) -> bool:
     """End an in-flight Attempt during graceful shutdown and requeue/fail its Job."""
     now = now or utcnow()
-    job = _lock_current_job(session, job_id=job_id, lease_token=lease_token, now=now)
-    attempt = _lock_current_attempt(
-        session, job_id=job_id, attempt_id=attempt_id, lease_token=lease_token
-    )
-    if job is None or attempt is None:
+    try:
+        job, attempt = lock_current_job_lease(
+            session,
+            job_id=job_id,
+            lease_token=lease_token,
+            attempt_id=attempt_id,
+            now=now,
+        )
+    except StaleLease:
         session.rollback()
         return False
 
