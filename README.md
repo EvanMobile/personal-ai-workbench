@@ -38,6 +38,16 @@ Personal AI Workbench 正从 Personal Knowledge 的本地知识闭环，延伸�
 
 详细架构、实施记录与阶段计划见 [RAG Lab Dataset / Source 实施记录](docs/implementation/rag-lab-b2-dataset-source-closeout.md) 与 [工程路线图](docs/roadmap/engineering-roadmap-v1.0.md)。
 
+## Observability
+
+Langfuse 4.90.0 作为独立的 Observability 平台按需运行，不是 Workbench 核心运行依赖，也不替代 M05 的 Run / Step / Job / Attempt 状态。
+
+- 通过 [Langfuse 部署说明](infra/langfuse/README.md) 中的 `langfuse.sh` 独立启动、停止、查看状态和日志；Langfuse 不在 `workbench.sh` 默认启动流程内。
+- Workbench 启动不依赖 Docker、Colima 或 Langfuse；Langfuse 停止不影响普通业务运行。
+- Python SDK 通过 `services/api/app/core/observability.py` 接入；未配置或 Langfuse 不可用时为 fail-open，Trace 上报失败不改变业务结果。
+- Smoke Test 使用 `workbench.observability.smoke_test` 验证 Trace；它是独立观测验证，不是 M05 Run 集成验证。
+- 当前限制与未验证事项见 [Langfuse Phase 1 验收归档](docs/implementation/langfuse-observability-phase-1.md)。
+
 ## 快速开始
 
 ```bash
@@ -137,6 +147,7 @@ personal-arsenal/         可移植的工程资产库与 Topic 文档
 products/                 三个平级产品定位
 skills/                   知识分析 Skill 文档
 scripts/                  workbench.sh / backup.sh / restore.sh
+infra/langfuse/           独立、按需启动的 Langfuse Observability 部署
 reports/                  本地工作报告（Git 忽略）
 backups/                  本地备份（Git 忽略）
 ```
@@ -158,6 +169,8 @@ backups/                  本地备份（Git 忽略）
 
 - [工程上下文](PROJECT_CONTEXT.md)
 - [RAG Lab Dataset / Source 实施记录](docs/implementation/rag-lab-b2-dataset-source-closeout.md)
+- [Langfuse Observability Phase 1 验收归档](docs/implementation/langfuse-observability-phase-1.md)
+- [Langfuse 部署与使用说明](infra/langfuse/README.md)
 - [Claude Code Permission Policy](docs/governance/claude-code-permission-policy.md)
 - [总体架构](docs/architecture/overview.md)
 - [七模块职责](docs/architecture/module-responsibilities-and-dependencies.md)

@@ -6,7 +6,7 @@ FastAPI 服务 + PostgreSQL，承载 P1.M1 的 Capture、Digest、Draft、Publis
 
 - Python 3.15.2（`pyproject.toml` 约束 `>=3.15,<3.16`）
 - PostgreSQL 17（本地 Homebrew 安装）
-- 依赖：FastAPI、Pydantic、SQLAlchemy 2.x、Alembic、psycopg 3、Pillow
+- 依赖：FastAPI、Pydantic、SQLAlchemy 2.x、Alembic、psycopg 3、Pillow、Langfuse Python SDK `5.2.0`
 
 ## 本地运行
 
@@ -47,6 +47,19 @@ uvicorn app.main:app --reload
 | `MAX_UPLOAD_BYTES` | Personal Knowledge 文本上传大小上限，默认 2 MB |
 | `WORKBENCH_RAG_STORAGE_DIR` | RAG Source 存储根，默认 `.data/rag-storage` |
 | `RAG_MAX_SOURCE_BYTES` | RAG Source 单文件上限，默认 200 MB |
+| `LANGFUSE_PUBLIC_KEY` | 可选；未配置时 Observability 为 no-op |
+| `LANGFUSE_SECRET_KEY` | 可选；与 Public Key 同时配置后启用 SDK |
+| `LANGFUSE_BASE_URL` | Langfuse Web 地址，默认 `http://localhost:3000` |
+| `WORKBENCH_ENV` | Trace Environment，默认 `local` |
+
+## Observability（Langfuse，按需）
+
+Langfuse 是独立、按需启动的观测服务，不是 API 启动依赖。服务与 Docker/Colima 生命周期说明见 [infra/langfuse/README.md](../../infra/langfuse/README.md)；Phase 1 验收记录见 [Langfuse Observability Phase 1](../../docs/implementation/langfuse-observability-phase-1.md)。
+
+- SDK 封装：`app/core/observability.py`，使用 `langfuse==5.2.0`；未配置或上报失败时 fail-open。
+- Trace Smoke Test：`scripts/langfuse_smoke_test.py`；它使用独立 Trace，不伪造 M05 Run。
+- 不将文档全文、用户隐私内容或完整 Chunk 默认发送到 Langfuse。
+- Workbench 启动和普通业务执行不依赖 Docker、Colima 或 Langfuse。
 
 ## 主要 API
 
@@ -158,4 +171,5 @@ cd services/api
 - LLM 使用确定性 Mock；真实 Provider 受双重开关保护且尚未实现调用。
 - 无 Redis、无独立向量数据库、无 pgvector 实现、无 RBAC。
 - Backup/Restore 尚未覆盖 `.data/rag-storage` 的 Source 文件；不能用于 RAG Source 的完整恢复。详见 [B2 验收记录](../../docs/implementation/rag-lab-b2-dataset-source-closeout.md)。
+- Langfuse Observability 是可选旁路，不是 API 启动或业务成功的依赖；当前仅完成 SDK 基础接入与独立 Smoke Trace，未接入真实 M05 Run 关联。
 - 详细文档入口：[docs/README.md](../../docs/README.md)。

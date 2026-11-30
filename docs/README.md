@@ -21,6 +21,7 @@ Owner 决策 / 已批准 ADR
 
 - [PROJECT_CONTEXT.md](../PROJECT_CONTEXT.md) — 项目上下文、治理、当前阶段与边界。
 - [B2 Dataset / Source 正式验收记录](implementation/rag-lab-b2-dataset-source-closeout.md) — B2 核心 `PASS WITH WARNINGS`；M1-B 整体 `NOT READY`；B3 完整施工 `NOT READY`。
+- [Langfuse Observability Phase 1 验收归档](implementation/langfuse-observability-phase-1.md) — `ACCEPTED`；独立、按需启动的观测服务，不是 Workbench 运行依赖，不是 M05 Run 集成。
 - [RAG Lab 当前状态快照（2026-11-30）](implementation/rag-lab-current-status-2026-11-30.md) — 历史快照，保留其原始时间与状态；当前施工以更新的验收记录和 `PROJECT_CONTEXT.md` 为准。
 - [Claude Code Permission Policy](governance/claude-code-permission-policy.md) — 项目级权限策略、分层、验证与未解决问题。
 
@@ -44,7 +45,9 @@ Owner 决策 / 已批准 ADR
 - [P1.M1 实施准备](roadmap/p1-m1-implementation-preparation.md)
 - [RAG Lab Phase 0 审计与实施计划](roadmap/rag-lab-phase-0-audit-and-implementation-plan.md) — 含 2026-11-30 amendment；历史段落中的旧状态不覆盖当前验收记录。
 
-## 6. RAG Lab 实施与验收
+## 6. 实施与验收
+
+### RAG Lab
 
 - [B0.2 Output Data Audit](implementation/rag-lab-m1-b-b0-data-audit.md)
 - [B1 Implementation Plan](implementation/rag-lab-m1-b-b1-implementation-plan.md)
@@ -54,6 +57,11 @@ Owner 决策 / 已批准 ADR
 - [M1-A Round 3 API/Facade Plan](implementation/rag-lab-m1-a-round-3-api-facade-plan.md)
 - [M1-A i18n Audit](implementation/rag-lab-m1-a-r3.4.3-i18n-audit.md)
 - [Current Status Snapshot（2026-11-30，历史）](implementation/rag-lab-current-status-2026-11-30.md)
+
+### Observability
+
+- [Langfuse Observability Phase 1 验收归档](implementation/langfuse-observability-phase-1.md) — `ACCEPTED`；验证范围、限制与未验证事项以正文为准。
+- [Langfuse 部署与使用说明](../infra/langfuse/README.md)
 
 ## 7. 当前本地未跟踪的设计文件
 
