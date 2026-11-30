@@ -12,10 +12,19 @@
 
 信息冲突时，最新明确的 Owner 决策优先；代码和可重复运行结果说明实现状态；本存档记录经核对后的上下文；历史讨论和 Agent 建议只作为参考。若实现事实与架构意图冲突，应同时记录两者并提交审查，不能静默改写其中一方。
 
-## 00. RAG Lab 当前状态（2026-11-30）
+## 00-A. 2026-12-01 当前状态修订（当前施工以本节为准）
+
+- **CONFIRMED — B2 Dataset / Source 核心已验收：PASS WITH WARNINGS。** 正式记录见 [B2 Dataset / Source 正式验收记录](docs/implementation/rag-lab-b2-dataset-source-closeout.md)。**M1-B 整体 NOT READY；B3 完整施工 NOT READY。** 不得把 B2 核心通过当成 M1-B 或 B3 通过。
+- **CONFIRMED — B2 核心证据：** Dataset/Source API、Storage、SHA256、去重、异常补偿、FE 与测试已实现；只读数据库查询确认 2 Dataset / 2 Source，Source 文件 size/SHA256 与 DB 一致。完整后端测试 **269 passed 为历史记录，本轮未重跑**。
+- **WARNING — B2 未关闭项：** Backup/Restore 未覆盖 `.data/rag-storage` 的 Source 文件；MD 尚未被 B2 接收；B3 Parser/Page/Worker/ParsingFacade/Verified Source Snapshot 未实现；PyMuPDF License 未决。
+- **CONFIRMED — Permission Policy：** 项目共享配置 `.claude/settings.json` 当前为 144 Allow / 179 Ask / 89 Deny；正式记录见 [Claude Code Permission Policy](docs/governance/claude-code-permission-policy.md)。P1 只读 `psql` 仍 Ask；P3/P4/P5 仍有复杂 Shell/跨目录/组合命令限制；`/permissions` UI 未验证。
+- **CURRENT — 下一阶段：** 先完成 B3-A 前置条件与契约（M03 Shared UoW、Page Schema、`parse_run_id` 唯一约束、Verified Source Snapshot）；需 Owner 明确授权，不得直接把 B2 核心验收转换为 B3/M2 开工。
+- **DOCS：** [docs/README.md](docs/README.md) 为统一文档索引。B3/M2/Contract/ADR 仍为本地未跟踪设计文件，待架构复核；不得当作已实现事实。
+
+## 00. RAG Lab 当前状态（2026-11-30，历史段落）
 
 - **CONFIRMED — M1-A 已完成**：Execution & Dossier Foundation、M05 Runtime/Worker、M06 Facade、M01 RAG API、RAG FE、Evidence State 已实现。M05 是唯一 Execution Runtime，不建立第二套任务系统。
-- **CONFIRMED — M1-B/B1 已冻结并提交**：B1 六表、唯一 Migration `8e66bec94618`、Parser Protocol/IR、M03 Dataset/DocumentSet/Document/Block Services 已完成；B1 已提交于 `427a8ed`，本地领先 `origin/main` 一个 Commit，尚未 Push。
+- **CONFIRMED — M1-B/B1 已冻结并提交**：B1 六表、唯一 Migration `8e66bec94618`、Parser Protocol/IR、M03 Dataset/DocumentSet/Document/Block Services 已完成；B1 已提交于 `427a8ed`；当前推送状态以 Git 查询为准。
 - **HISTORICAL — B1 冻结记录**：B1 验收时的测试记录为 **200 passed**。
 - **CONFIRMED — M05 Runtime Enhancement 已完成并通过源码级验收**：
   - 严格 JCS Canonical JSON，Python int 安全整数边界已修复；
@@ -24,27 +33,29 @@
   - transaction-aware Lease Guard 已实现；
   - Atomic Multi-Job Creation 已实现；
   - M05 Shared UoW 接口已实现；
-  - 完整后端测试 **269 passed**（PostgreSQL 17.12）；未新增 Migration；未 Commit / Push。
+  - 完整后端测试 **269 passed**（PostgreSQL 17.12，历史记录）；未新增 Migration；已提交于 `536f2e4`。
 - **WARNING — M05 hash 字段语义**：`execution_runs.idempotency_payload_hash` 当前承载旧单 Job Legacy Hash 与新 Multi-Job Creation Fingerprint 两种语义。跨 API 复用相同 idempotency key 必须 fail closed；未来统一迁移需要版本化设计。
 - **WARNING — Shared UoW 尚未端到端**：M05 接口已完成；M03 `DocumentSetService` 尚未 transaction-aware，M06 尚未形成真实 ParsingFacade Shared UoW。不得把 M05 接口完成写成 B3 端到端 UoW 已完成。
 - **WARNING — B3 尚未实现**：B3 Parser Result Persistence、Source Snapshot、Parser/Page/Worker/Inspection UI 尚未编码；B3 Design v1.2.0 仍待最终实施契约确认。
 - **WARNING — M2 尚未实现**：M2 Chunking 尚未编码；必须在 B3 验收通过后才允许开工。
-- **CONFIRMED — B2 已实现并提交，未完成 Final Closeout**：Dataset / Source API、Storage、Facade、FE、Tests 已提交（`bf7f4dc`）；不得描述为已 Closeout 或已交付。下一阶段为 B2 Final Closeout。
+- **CONFIRMED — B2 核心已验收（2026-12-01）**：B2 Dataset / Source 核心 **PASS WITH WARNINGS**；M1-B 整体 **NOT READY**；B3 完整施工 **NOT READY**。正式记录见 [B2 Dataset / Source 正式验收记录](docs/implementation/rag-lab-b2-dataset-source-closeout.md)。不得把 B2 核心通过当成 M1-B 或 B3 通过。
 - **CONFIRMED — B0.2 Output Data Audit 已完成（2026-11-27）**：结论 **READY WITH CONSTRAINTS**；审计报告已生成。
 - **CONFIRMED — 数据库状态**：PostgreSQL 17 为当前数据库；`workbench` 已应用 Migration `8e66bec94618`；SQLite 不是当前方案；pgvector 是后续方向，当前尚未启用。
 - **CONFIRMED — 决策记录**：`docs/decisions/` 已有 ADR-0001（Chunking Provider / Length Unit / PDF Page），文件尚未提交。
 - **CONFIRMED — 当前测试状态**：完整后端测试 **269 passed**；当前后端测试收集为 269；不得再写 213 或 RAG-only 测试数。
-- **CURRENT — Worktree**：Checkpoint 完成后为 0 tracked modified、4 untracked（仅排除的 B3/M2/Contract/ADR 设计文件）、0 staged；具体以 `git status --short` 为准。
+- **CURRENT — Worktree（2026-12-01，本轮文档提交后）**：0 tracked modified、6 untracked（2 个 `.serena` 文件 + 4 份 B3/M2/Contract/ADR 设计文件）、0 staged；具体以 `git status --short` 为准。
 - **NEXT — 当前施工顺序**：
   1. Documentation / Context Alignment — 完成
   2. M05 Runtime Enhancement — 完成
-  3. B2 Final Closeout — 下一步
-  4. B3 Parser Implementation
-  5. B3 Acceptance
-  6. M2 Chunking
-- **边界**：B2 已提交实现必须保留并进入 Final Closeout；M05 端到端 Shared UoW 仍需 M03/M06 适配；B3 未验收前不开始 M2；设计完成不等于代码完成。
+  3. B2 核心 Closeout — 完成（PASS WITH WARNINGS）
+  4. B3-A 前置条件 / 契约 — 下一步（需 Owner 授权）
+  5. B3 Parser Implementation
+  6. B3 Acceptance
+  7. M2 Chunking
+- **边界**：B2 核心 Closeout 已完成（PASS WITH WARNINGS）；M1-B 整体与 B3 仍 NOT READY；M05 端到端 Shared UoW 仍需 M03/M06 适配；B3 未验收前不开始 M2；设计完成不等于代码完成。
 - **CONFIRMED — Framework-first**：优先使用合适成熟框架，同时保留 Workbench Canonical Data Model；不得以 Provider/框架替换 Workbench 核心数据契约。
-- 详见 [M1-B/B1 Final Acceptance](docs/implementation/rag-lab-m1-b-b1-acceptance.md)、[Current Status Snapshot](docs/implementation/rag-lab-current-status-2026-11-30.md)、[B3 Parser Design](docs/implementation/rag-lab-m1-b-b3-parser-design.md)、[M2 Chunking Design](docs/implementation/rag-lab-m2-chunking-design.md)、[ADR-0001](docs/decisions/0001-chunking-providers-tokenizer-and-pages.md)。
+- 详见 [B2 Dataset / Source 正式验收记录](docs/implementation/rag-lab-b2-dataset-source-closeout.md)、[文档索引](docs/README.md)、[Permission Policy](docs/governance/claude-code-permission-policy.md)、[M1-B/B1 Final Acceptance](docs/implementation/rag-lab-m1-b-b1-acceptance.md)、[Current Status Snapshot（历史）](docs/implementation/rag-lab-current-status-2026-11-30.md)。
+- B3 Parser Design、M2 Chunking Design、B3 → M2 Contract、ADR-0001 当前为本地未跟踪设计文件，待架构复核；不作为实现事实，也不在本次文档提交中。
 
 ### 文档权威关系
 
@@ -78,7 +89,7 @@
 
 1. **CONFIRMED**：建立仓库基线、三个平级产品的定位、总体架构说明和 API 工程基础。
 2. **CONFIRMED**：API 提供健康检查、Capture 持久化入口，以及 P1.M1 的 Capture → Mock Digest → Draft → Publish → Card / Dossier / Page → Visual Artifact 纵向链路。
-3. **CURRENT**：真实 Provider 摄取/处理、URL 抓取、Android 端仍未实现。RAG Lab 中 M1-A 与 B1 已完成并冻结；B2 已实现并提交，但未 Final Closeout；B3/M2 仍是设计/待实现；各后续步骤须先有明确契约并经授权，不把设计或未 Closeout 实现当作已交付功能。
+3. **CURRENT**：真实 Provider 摄取/处理、URL 抓取、Android 端仍未实现。RAG Lab 中 M1-A 与 B1 已完成并冻结；B2 核心已按 **PASS WITH WARNINGS** 验收，M1-B 整体与 B3 仍为 **NOT READY**；B3/M2 仍是设计/待实现；各后续步骤须先有明确契约并经授权，不把设计或未 Closeout 实现当作已交付功能。
 
 ## 03. 架构上下文（Architecture Context）
 
@@ -194,9 +205,9 @@ Git 历史中可确认两个后端实现提交，均记录于 **2026-11-13（+08
 - **CONFIRMED — 已验证（2026-11-21）**：Create Page 修复通过 `tsc -b` + `vite build`；浏览器交互中 Create Page 能打开对应 Page，已有 Page 的打开与标签切换正常。为避免写入数据库，交互验证拦截了 POST `/knowledge/pages` 并返回既有 Page 详情；后端真实创建路径由既有测试覆盖。
 - **CONFIRMED — 已验证（2026-11-24）**：FE 全局 i18n 使用 React Context + 集中词典（zh-CN / en-US 各 **462** 个消息键），零新增运行时依赖；`pnpm check:i18n` 5 项通过，`pnpm build` 通过；浏览器实测默认中文、即时切换、刷新/重开持久化、日期本地化及 480/600px Header 无横向溢出。
 - **CONFIRMED — 已验证（2026-11-24）**：DingTalk Mock 测试 10 项通过；Phase 3 使用 API Python 验证 DNS、公共 HTTPS、CA 加载、证书链和 hostname；API Health / Readiness 与路由检查通过。Owner 确认真实消息在钉钉群送达，端到端验收完成。Personal Arsenal 文档与 Topic 元数据随 `e48a63a` 初始化。
-- **CONFIRMED — Git 交付（2026-11-24）**：`99463fa`（DingTalk FE/API、Mock 测试与 API CA 运行配置）先于 `e48a63a`（Personal Arsenal 结构与案例）提交。当前记录更新时两者均为本地提交、尚未 Push；分支和远程同步状态需以当前 Git 查询为准。
-- **CONFIRMED — RAG Lab B1 已提交（2026-11-27 / `427a8ed`）**：M1-B/B1（Schema/Migration/M03 Service）已完成；B1 六表、唯一 Migration `8e66bec94618`、Parser Contract、四类 M03 服务。B1 验收记录为 **200 passed**，当前完整后端测试为 **269 passed**；B1 已本地提交，领先 `origin/main` 一个 Commit，尚未 Push。
-- **CONFIRMED — B2 已提交，未 Closeout**：Dataset / Source API、Storage、Facade、FE、Tests 已提交（`bf7f4dc`）；不得描述为已 Final Closeout 或已交付。
+- **CONFIRMED — Git 交付（2026-11-24，历史记录）**：`99463fa`（DingTalk FE/API、Mock 测试与 API CA 运行配置）先于 `e48a63a`（Personal Arsenal 结构与案例）提交。当时为本地提交；当前推送与分支同步状态以 Git 查询为准。
+- **CONFIRMED — RAG Lab B1 已提交（2026-11-27 / `427a8ed`，历史记录）**：M1-B/B1（Schema/Migration/M03 Service）已完成；B1 六表、唯一 Migration `8e66bec94618`、Parser Contract、四类 M03 服务。B1 验收记录为 **200 passed**；完整后端测试 **269 passed 为历史记录**；当前推送状态以 Git 为准。
+- **CONFIRMED — B2 核心已验收（2026-12-01）**：Dataset / Source API、Storage、Facade、FE、Tests 已实现并提交（`bf7f4dc`）；B2 核心为 **PASS WITH WARNINGS**，M1-B 整体与 B3 仍为 **NOT READY**；详见 [B2 验收记录](docs/implementation/rag-lab-b2-dataset-source-closeout.md)。
 - **CONFIRMED — B3/M2 设计待审，未实现**：B3 Design v1.2.0、M2 Design v1.2.0、B3→M2 Contract 均等待最终架构复核；没有 Parser、DocumentPage、Chunking 代码。
 - **CONFIRMED — M05 Runtime Enhancement 已完成（源码级验收，提交 `536f2e4`）**：JCS Canonical JSON、legacy hash 兼容、transaction-aware Lease Guard、Atomic Multi-Job Creation、M05 Shared UoW 接口已实现；完整后端测试 **269 passed**；无新增 Migration。
 - **WARNING — M05 后续边界**：`idempotency_payload_hash` 仍承载 legacy 与 JCS 两种语义，跨 API 复用 key 必须 fail closed；M03/M06 端到端 Shared UoW 未完成。
@@ -205,18 +216,19 @@ Git 历史中可确认两个后端实现提交，均记录于 **2026-11-13（+08
 
 ## 08. 当前施工位置（Current Working Position）
 
-- **CONFIRMED**：项目总体架构为 Active Baseline；P1.M1 第一阶段实现已落盘、验证、提交并推送。后续 `99463fa` 与 `e48a63a` 完成 DingTalk 消息测试链路与 Personal Arsenal 初始化；这两个提交目前仅在本地，尚未 Push。
-- **CONFIRMED — 当前阶段**：P1.M1、DingTalk 手动 Webhook、Personal Arsenal、RAG Lab M1-A、B1 与 M05 Runtime Enhancement 已完成；B2 已实现并提交、未 Closeout；B3/M2 设计待审、尚未实现。
+- **CONFIRMED**：项目总体架构为 Active Baseline；P1.M1 第一阶段实现已落盘、验证、提交并推送。后续 `99463fa` 与 `e48a63a` 完成 DingTalk 消息测试链路与 Personal Arsenal 初始化；当时为本地提交，当前推送状态以 Git 为准。
+- **CONFIRMED — 当前阶段（2026-12-01）**：P1.M1、DingTalk 手动 Webhook、Personal Arsenal、RAG Lab M1-A、B1、M05 Runtime Enhancement 与 B2 Dataset/Source 核心已完成；B2 核心验收为 **PASS WITH WARNINGS**，M1-B 整体与 B3 完整施工仍为 **NOT READY**；B3/M2 尚未实现。
 - **CONFIRMED — 边界**：真实外部 LLM 调用仍未授权，默认 Mock Provider；URL 不抓取；PostgreSQL 是当前数据库，SQLite 不使用；M05 是唯一 Execution Runtime。
-- **CONFIRMED — 门禁**：M05 接口完成不等于 B3 端到端 Shared UoW 完成；B2 已提交实现必须保留并完成 Final Closeout；B3 未验收前不开始 M2；设计完成不等于代码完成。
+- **CONFIRMED — 门禁**：M05 接口完成不等于 B3 端到端 Shared UoW 完成；B2 核心 Closeout 已完成并记录 W1–W4 警告；M1-B 整体与 B3 仍 NOT READY；B3 未验收前不开始 M2；设计完成不等于代码完成。
 - **PROPOSED — 待讨论**：Personal Arsenal 后续可评估 LLM 驱动的工程资产综合消化与图文报告生成，使工程文档、源码、Git 历史和验收证据可组织为面向 FE 阅读的技术报告。尚未形成产品决策；Schema、数据库结构、Renderer 与任务流水线均留待单独讨论，不属于当前实现。
 - **下一步 — 当前施工顺序**：
   1. Documentation / Context Alignment — 完成
   2. M05 Runtime Enhancement — 完成
-  3. B2 Final Closeout — 下一步
-  4. B3 Parser Implementation
-  5. B3 Acceptance
-  6. M2 Chunking
+  3. B2 核心 Closeout — 完成（PASS WITH WARNINGS）
+  4. B3-A 前置条件 / 契约 — 下一步（需 Owner 授权）
+  5. B3 Parser Implementation
+  6. B3 Acceptance
+  7. M2 Chunking
 
 ## 09. 遗留问题与技术债务（Pending Issues & Technical Debt）
 
@@ -283,14 +295,15 @@ Git 历史中可确认两个后端实现提交，均记录于 **2026-11-13（+08
 
 ## 14. 下一步行动（Next Actions）
 
-### 14.1 当前 RAG Lab 施工顺序（2026-11-30）
+### 14.1 当前 RAG Lab 施工顺序（2026-12-01）
 
-1. **Documentation / Context Alignment**：README、本文件、Roadmap、当前状态快照对齐。
+1. **Documentation / Context Alignment**：README、本文件、Roadmap、当前状态快照对齐；本轮完成文档与 API/权限索引统一。
 2. **M05 Runtime Enhancement**：已完成并源码级验收；JCS/legacy hash、Lease Guard、Atomic Multi-Job、M05 Shared UoW API 已落地；端到端 M03/M06 UoW 仍待后续。
-3. **B2 Final Closeout**：基于已提交实现完成验收与收尾；不得把提交当成 Closeout。
-4. **B3 Parser Implementation**：等待 PyMuPDF License Gate 与 M05 前置条件。
-5. **B3 Acceptance**：真实 Parser/Page/Block 数据通过门禁。
-6. **M2 Chunking**：B3 验收通过后才开始。
+3. **B2 核心 Closeout**：已完成（**PASS WITH WARNINGS**）；M1-B 整体仍 **NOT READY**，警告与未关闭项见 [B2 验收记录](docs/implementation/rag-lab-b2-dataset-source-closeout.md)。
+4. **B3-A 前置条件 / 契约**：M03 Shared UoW、Page Schema、`parse_run_id` 唯一约束、Verified Source Snapshot；需 Owner 明确授权。
+5. **B3 Parser Implementation**：等待 B3-A、MD 契约与 PyMuPDF License Gate。
+6. **B3 Acceptance**：真实 Parser/Page/Block 数据通过门禁。
+7. **M2 Chunking**：B3 验收通过后才开始。
 
 ### 14.2 历史 Next Actions（保留记录）
 
@@ -356,7 +369,7 @@ Git 历史中可确认两个后端实现提交，均记录于 **2026-11-13（+08
 
 ### 15.5 当前门禁（CONFIRMED）
 
-- **Current RAG Gate（2026-11-30）**：Documentation/Context Alignment（完成）→ M05 Runtime Enhancement（完成）→ B2 Final Closeout（下一步）→ B3 Parser Implementation → B3 Acceptance → M2 Chunking；M05 Shared UoW 接口完成不等于 B3 端到端 UoW 完成。
+- **Current RAG Gate（2026-12-01）**：Documentation/Context Alignment（完成）→ M05 Runtime Enhancement（完成）→ B2 核心 Closeout（完成，PASS WITH WARNINGS）→ B3-A 前置条件/契约（下一步，需 Owner 授权）→ B3 Parser Implementation → B3 Acceptance → M2 Chunking；M1-B 整体与 B3 完整施工仍为 NOT READY，M05 Shared UoW 接口完成不等于 B3 端到端 UoW 完成。
 - P1.M1 第一阶段已完成实现、验证，并建立工程基线（`03a8382`）；Create Page 导航缺陷已修复（`215045b`）。等待 Owner 对下一阶段的派发与验收。
 - P1.M1 基线的 Commit / Push 已获授权并完成；后续 Commit / Push 仍需单独授权。
 - 真实外部 LLM Provider 调用未获授权，默认 Mock。

@@ -1,0 +1,93 @@
+# Personal AI Workbench 文档索引
+
+**更新日期：** 2026-12-01
+**用途：** 本文档只做导航与权威入口说明，不替代各权威文档的正文。
+
+## 1. 权威顺序
+
+发生冲突时按以下顺序处理：
+
+```text
+Owner 决策 / 已批准 ADR
+  > 源码 / 测试 / Migration / Git 当前事实
+  > PROJECT_CONTEXT.md（经核对的上下文）
+  > 当前设计 / 契约
+  > 历史快照、验收、交接与聊天记录
+```
+
+`PROJECT_CONTEXT.md` 仍是 Agent 工程协作的第一入口；本文档只帮助定位详细材料。
+
+## 2. 当前状态入口
+
+- [PROJECT_CONTEXT.md](../PROJECT_CONTEXT.md) — 项目上下文、治理、当前阶段与边界。
+- [B2 Dataset / Source 正式验收记录](implementation/rag-lab-b2-dataset-source-closeout.md) — B2 核心 `PASS WITH WARNINGS`；M1-B 整体 `NOT READY`；B3 完整施工 `NOT READY`。
+- [RAG Lab 当前状态快照（2026-11-30）](implementation/rag-lab-current-status-2026-11-30.md) — 历史快照，保留其原始时间与状态；当前施工以更新的验收记录和 `PROJECT_CONTEXT.md` 为准。
+- [Claude Code Permission Policy](governance/claude-code-permission-policy.md) — 项目级权限策略、分层、验证与未解决问题。
+
+## 3. 工程治理
+
+- [Frozen Engineering Scope v1.0](governance/frozen-engineering-scope-v1.0.md)
+- [Human-Owned Engineering, AI-Assisted Implementation](governance/human-owned-engineering.md)
+- [多模型工程协作约定](governance/multi-model-engineering-collaboration.md)
+- [GPT → Claude Code 任务交接协议](governance/gpt-cc-task-handoff-protocol.md)
+- [Claude Code Permission Policy](governance/claude-code-permission-policy.md)
+
+## 4. 架构
+
+- [总体架构](architecture/overview.md)
+- [七模块职责与依赖](architecture/module-responsibilities-and-dependencies.md)
+- [Personal Knowledge 对象生命周期](architecture/personal-knowledge-object-lifecycle.md)
+
+## 5. 路线图
+
+- [工程路线图 v1.0](roadmap/engineering-roadmap-v1.0.md)
+- [P1.M1 实施准备](roadmap/p1-m1-implementation-preparation.md)
+- [RAG Lab Phase 0 审计与实施计划](roadmap/rag-lab-phase-0-audit-and-implementation-plan.md) — 含 2026-11-30 amendment；历史段落中的旧状态不覆盖当前验收记录。
+
+## 6. RAG Lab 实施与验收
+
+- [B0.2 Output Data Audit](implementation/rag-lab-m1-b-b0-data-audit.md)
+- [B1 Implementation Plan](implementation/rag-lab-m1-b-b1-implementation-plan.md)
+- [B1 Acceptance](implementation/rag-lab-m1-b-b1-acceptance.md)
+- [B2 Dataset / Source 正式验收记录](implementation/rag-lab-b2-dataset-source-closeout.md)
+- [M1-A FE Delivery](implementation/rag-lab-m1-a-fe-delivery.md)
+- [M1-A Round 3 API/Facade Plan](implementation/rag-lab-m1-a-round-3-api-facade-plan.md)
+- [M1-A i18n Audit](implementation/rag-lab-m1-a-r3.4.3-i18n-audit.md)
+- [Current Status Snapshot（2026-11-30，历史）](implementation/rag-lab-current-status-2026-11-30.md)
+
+## 7. 当前本地未跟踪的设计文件
+
+以下文件当前存在于本地工作区，但**尚未纳入 Git**，仍待架构复核或 Owner 授权；不得把它们当作已实现事实：
+
+```text
+docs/implementation/rag-lab-m1-b-b3-parser-design.md
+docs/implementation/rag-lab-m2-chunking-design.md
+docs/implementation/rag-lab-b3-m2-implementation-contract.md
+docs/decisions/0001-chunking-providers-tokenizer-and-pages.md
+```
+
+这些文件未纳入本次文档提交。后续若批准入库，应单独审查并更新本索引与 `PROJECT_CONTEXT.md`。
+
+## 8. 使用与开发指南
+
+- [本地启动与体验指南](guides/local-workbench-preview-guide.md)
+- [API README](../services/api/README.md)
+- [Personal Knowledge](../products/personal-knowledge/README.md)
+- [Personal Arsenal](../products/personal-arsenal/README.md)
+- [Project Replay](../products/project-replay/README.md)
+- [Personal Arsenal 资产库](../personal-arsenal/README.md)
+
+## 9. 历史与本地材料
+
+- `reports/`：本地工作报告与审计记录，默认被 Git 忽略，不作为正式验收文档。
+- `backups/`：本地备份，默认被 Git 忽略。
+- 历史 Roadmap / Status / Acceptance 中的旧状态保留原样；当前状态以 `PROJECT_CONTEXT.md`、正式验收记录与 Git 代码事实为准。
+- 不删除历史设计、决策或验收证据；需要标记过时内容时，使用 `Superseded` 或日期说明，并指向替代文档。
+
+## 10. 文档维护规则
+
+1. 新增重要文档时同步更新本索引。
+2. 不创建与 `PROJECT_CONTEXT.md` 竞争的第二份“当前状态”主文档。
+3. 设计、计划、提案必须明确状态；不得写成已实现。
+4. 历史记录保留日期与原始结论，不静默改写。
+5. 正式文档进入 Git；`reports/` 与 `backups/` 保持本地忽略。

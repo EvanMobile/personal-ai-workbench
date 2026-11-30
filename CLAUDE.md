@@ -8,18 +8,19 @@
 
 - 多产品 Monorepo：`apps/`（Web / Android 客户端）、`products/`（Personal Knowledge、Personal Arsenal、Project Replay 三个平级产品）、`services/api/`（FastAPI + PostgreSQL 共享后端）、`docs/`（架构、治理、路线图与实施记录）。
 - `apps/android/` 为空；后端模块位于 `services/api/app/modules/`，按 capture、knowledge、dossier、page、artifact、chat、dingtalk、execution、evaluation、rag 划分。
-- 当前阶段、已完成工作、测试数量、门禁与风险以 `docs/implementation/rag-lab-current-status-2026-11-30.md` 和实际运行结果为准。
+- 当前阶段、已完成工作、测试数量、门禁与风险以 `PROJECT_CONTEXT.md`（2026-12-01 状态修订）、`docs/implementation/rag-lab-b2-dataset-source-closeout.md`、`docs/README.md` 和实际运行结果为准；旧状态快照仅作历史记录。
 
 ## 2. 开工前阅读顺序
 
-1. `PROJECT_CONTEXT.md` — Agent 施工上下文与治理入口。
-2. `docs/governance/frozen-engineering-scope-v1.0.md` — 当前冻结范围。
-3. `docs/governance/human-owned-engineering.md` — Owner / Agent 权责与 Learning Gate。
-4. `docs/governance/multi-model-engineering-collaboration.md` — 多模型分工。
-5. `docs/governance/gpt-cc-task-handoff-protocol.md` — GPT → CC 交接协议。
-6. `docs/implementation/rag-lab-current-status-2026-11-30.md` — 当前状态快照。
-7. 与任务相关的设计 / 契约与 `docs/decisions/` ADR。
-8. 相关源码、测试、Migration、Git 状态。
+1. `PROJECT_CONTEXT.md` — Agent 施工上下文与治理入口（含 2026-12-01 状态修订）。
+2. `docs/README.md` — 统一文档索引。
+3. `docs/governance/frozen-engineering-scope-v1.0.md` — 当前冻结范围。
+4. `docs/governance/human-owned-engineering.md` — Owner / Agent 权责与 Learning Gate。
+5. `docs/governance/multi-model-engineering-collaboration.md` — 多模型分工。
+6. `docs/governance/gpt-cc-task-handoff-protocol.md` — GPT → CC 交接协议。
+7. `docs/implementation/rag-lab-b2-dataset-source-closeout.md` — B2 核验结论；`docs/implementation/rag-lab-current-status-2026-11-30.md` 仅作历史快照。
+8. 与任务相关的设计 / 契约与 `docs/decisions/` ADR（B3/M2/Contract/ADR 当前为本地未跟踪文件，待复核）。
+9. 相关源码、测试、Migration、Git 状态。
 
 设计文档不等于实现事实；pending review 的设计不是施工授权。
 
@@ -71,11 +72,12 @@ services/api/app/
   workers/               后台 Worker
   migrations/            Alembic
   tests/                 pytest（PostgreSQL 测试库 workbench_test）
+docs/README.md           统一文档索引
 docs/architecture/       总体架构、七模块职责、对象生命周期
-docs/governance/         冻结范围、Owner/Agent 权责、多模型协作、交接协议
+docs/governance/         冻结范围、Owner/Agent 权责、多模型协作、交接协议、Permission Policy
 docs/roadmap/            工程路线图与阶段计划
 docs/implementation/     实施记录、验收、状态快照、设计契约
-docs/decisions/          ADR
+docs/decisions/          ADR（当前本地未跟踪）
 docs/guides/             本地使用指南
 personal-arsenal/        可移植工程资产库
 products/*/README.md     三个产品的业务边界
@@ -115,13 +117,15 @@ cd apps/web && pnpm check:i18n
 
 ```text
 CLAUDE.md                         项目入口（本文件）
+.claude/settings.json             项目共享权限策略（版本管理）
+.claude/settings.local.json       个人权限配置（本机，不提交）
 .claude/skills/local-report/      本地报告落盘 Skill
 .claude/commands/audit.md         /audit    只读审计工作流
 .claude/commands/handover.md      /handover 阶段交接工作流
-.claude/settings.local.json       个人权限配置（本机，不提交）
+docs/governance/claude-code-permission-policy.md  权限策略正式记录
 ```
 
-- 无自定义 Agents；无 Hooks；Manual Permission Mode；不自动批准。
+- 无自定义 Agents；PreToolUse 仅有 Ask-only Hooks（Git 写操作、Secret Env）；Manual Permission Mode；不自动批准。
 
 ## 11. 完成检查
 

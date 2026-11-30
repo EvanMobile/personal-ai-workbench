@@ -1,7 +1,6 @@
 # Personal AI Workbench API
 
-FastAPI 服务 + PostgreSQL，承载 P1.M1 的 Capture、Digest、Draft、Publish、Dossier、Page，
-以及跨业务共享的 Visual Artifact Service。
+FastAPI 服务 + PostgreSQL，承载 P1.M1 的 Capture、Digest、Draft、Publish、Dossier、Page，跨业务共享的 Visual Artifact Service，以及 RAG Lab 的 Dataset/Source 管理、Execution Runtime 和 RAG Dossier API。
 
 ## 环境要求
 
@@ -14,9 +13,9 @@ FastAPI 服务 + PostgreSQL，承载 P1.M1 的 Capture、Digest、Draft、Publis
 从仓库根目录推荐使用统一脚本：
 
 ```bash
-./scripts/workbench.sh start     # 启动 PostgreSQL / API / Web
+./scripts/workbench.sh start     # 启动 PostgreSQL / API / RAG Worker / Web
 ./scripts/workbench.sh status
-./scripts/workbench.sh stop      # 停止 API 与 Web（PostgreSQL 保留）
+./scripts/workbench.sh stop      # 停止 Worker / API / Web（PostgreSQL 保留）
 ./scripts/workbench.sh stop --all
 ```
 
@@ -44,8 +43,10 @@ uvicorn app.main:app --reload
 | `LLM_PROVIDER` | `mock`（默认）或 `openai`；真实 Provider 默认禁止 |
 | `LLM_MODEL` | 模型标识；Mock 默认 `mock-digest-v1`，不在业务代码硬编码 |
 | `ALLOW_REAL_LLM` | 默认 `false`；首次真实调用须 Owner 授权 |
-| `WORKBENCH_DATA_DIR` | 上传文件与生成图片目录，默认 `.data` |
-| `MAX_UPLOAD_BYTES` | 上传大小上限，默认 2 MB |
+| `WORKBENCH_DATA_DIR` | 上传文件、Artifact、RAG 数据根目录，默认 `.data` |
+| `MAX_UPLOAD_BYTES` | Personal Knowledge 文本上传大小上限，默认 2 MB |
+| `WORKBENCH_RAG_STORAGE_DIR` | RAG Source 存储根，默认 `.data/rag-storage` |
+| `RAG_MAX_SOURCE_BYTES` | RAG Source 单文件上限，默认 200 MB |
 
 ## 主要 API
 
@@ -79,13 +80,12 @@ Draft、Knowledge Asset、Draft Revision 与 Artifact 均返回以下字段：
 | 字段 | 说明 |
 |---|---|
 | `provider` | 实际执行方：`mock` / `openai` / `unknown` |
-| `model` | 具体模型标识；Mock 固定为 `mock-digest-v1`，不受 `LLM_MODEL` 影响 |
+| `model` | 具体模型标识；Mock 固定为 `mock-digest-v1` |
 | `prompt_version` | Prompt 版本 |
 | `processing_mode` | `rule_based` / `llm` / `unknown` |
 | `is_mock` | `true` = 规则模拟；`false` = 真实 Provider；`null` = 历史来源未知 |
 
 Mock 的 `Accuracy` 固定说明"未执行语义分析或外部事实核验"；Artifact 图片带 `MOCK` 徽标。
-历史记录无法判断来源时保留 `unknown` / `null`，不会标记为真实 LLM。
 
 ### Dossier / Page
 
@@ -99,8 +99,37 @@ Artifact 不是知识资产本身；生成失败不会使 Publish 失败，也�
 
 ### Chat
 
-`/api/v1/chat/conversations`、`/messages`、`/suggestions`。P1.M1 助手回复由本地规则生成，
-不调用外部模型。
+`/api/v1/chat/conversations`、`/messages`、`/suggestions`。P1.M1 助手回复由本地规则生成，不调用外部模型。
+
+## RAG Lab API（当前实现）
+
+### Dataset / Source（B2）
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/v1/rag/datasets` | Dataset 列表（limit 1–100） |
+| POST | `/api/v1/rag/datasets` | 创建 Dataset |
+| GET | `/api/v1/rag/datasets/{dataset_id}` | Dataset 详情 + Source 列表 |
+| POST | `/api/v1/rag/datasets/{dataset_id}/sources` | 上传 PDF/TXT Source；201 新建 / 200 重复 |
+
+- 当前 Source 仅支持 `.pdf` / `.txt`；MD 是正式产品要求，但 **B2 尚未接收**。
+- Source 按 `(dataset_id, sha256)` 去重；`storage_key` 全局唯一。
+- 文件存储在 `WORKBENCH_RAG_STORAGE_DIR`（默认 `.data/rag-storage`），不提交 Git。
+- Source 保存 `upload_status` / `parse_status`；上传成功不等于解析成功。
+
+### RAG Dossier / Execution
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET/POST | `/api/v1/rag/dossiers` | RAG Dossier 列表 / 创建 |
+| GET | `/api/v1/rag/dossiers/{dossier_id}` | Dossier 详情与执行读模型 |
+| POST | `/api/v1/rag/dossiers/{dossier_id}/runs` | 启动 Dossier Run（需 `Idempotency-Key`） |
+| GET | `/api/v1/rag/runs/{run_id}` | Run 详情 / Step / Job / Attempt |
+| GET | `/api/v1/rag/runs/{run_id}/events` | Runtime 事件分页 |
+| POST | `/api/v1/rag/runs/{run_id}/cancel` | 请求取消 |
+| GET | `/api/v1/rag/runtime/worker` | Worker 就绪快照 |
+
+M05 是唯一 Execution Runtime；API 不创建第二套任务系统。B3 Parser 与 Page/Block 解析持久化尚未实现，RAG Dataset Run/Parse 尚未接入。
 
 ## 数据库迁移
 
@@ -110,7 +139,7 @@ alembic current               # 当前版本
 alembic revision --autogenerate -m "message"
 ```
 
-所有 Schema 变更必须由 Alembic 管理；不要手工建表。
+所有 Schema 变更必须由 Alembic 管理；不要手工建表。Migration 执行须经 Owner 授权。
 
 ## 测试
 
@@ -119,12 +148,14 @@ cd services/api
 .venv/bin/pytest -q
 ```
 
-测试使用独立 PostgreSQL 数据库 `workbench_test`，通过 Alembic 建库；不使用 SQLite 替身，
-不调用真实外部 Provider。
+测试使用独立 PostgreSQL 数据库 `workbench_test`，通过 Alembic 建库；不使用 SQLite 替身，不调用真实外部 Provider。测试 fixture 会重建 `workbench_test` schema；不得将测试指向开发库 `workbench`。
 
 ## 当前实现边界
 
-- 只支持文本类文件；PDF/Word/图片/视频未实现。
+- Personal Knowledge Capture 只支持文本、URL（不抓取）与 UTF-8 文本类文件；PDF/Word/图片/视频未实现。
+- RAG Source 当前支持 PDF/TXT 上传、存储、SHA256、去重；MD 尚未接收；B3 Parser、Page/Block、Parsing Worker 尚未实现。
 - URL 不抓取。
 - LLM 使用确定性 Mock；真实 Provider 受双重开关保护且尚未实现调用。
 - 无 Redis、无独立向量数据库、无 pgvector 实现、无 RBAC。
+- Backup/Restore 尚未覆盖 `.data/rag-storage` 的 Source 文件；不能用于 RAG Source 的完整恢复。详见 [B2 验收记录](../../docs/implementation/rag-lab-b2-dataset-source-closeout.md)。
+- 详细文档入口：[docs/README.md](../../docs/README.md)。

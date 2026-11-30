@@ -53,6 +53,9 @@ lerna-debug.log*
 .yarn/cache/
 .yarn/unplugged/
 .pnp.*
+.pnpm-store/
+.pnpm-cache/
+.vite/
 coverage/
 dist/
 *.tsbuildinfo
@@ -76,6 +79,7 @@ captures/
 # Environment variables and secrets
 .env
 .env.*
+.envrc
 !.env.example
 *.pem
 *.key
@@ -90,6 +94,10 @@ temp/
 services/api/.data/
 .run/
 backups/
+**/rag-snapshots/
+**/.snapshots/
+*.sqlite
+*.sqlite3
 
 # Test scratch data
 services/api/tests/.test-data/
