@@ -6,7 +6,7 @@ Personal AI Workbench 是面向个人专业工作与工程实践的 AI Workbench
 
 ## Product Preview
 
-以下截图来自当前运行中的产品界面，按 Workbench、RAG Lab 与 Personal Knowledge 的顺序展示工作台的主要形态。
+以下截图来自当前运行中的产品界面，按 Workbench、RAG Lab、Personal Knowledge 与 Infrastructure Control 的顺序展示工作台的主要形态。
 
 ### Workbench Overview
 
@@ -27,6 +27,14 @@ RAG Lab 将 Dataset / Source 管理与后续解析、检索实验组织在同一
 
 **Capture** — 将文本、文件等原始上下文送入 Digest、卡片、Dossier 与 Page 流程，形成可持续积累的知识资产。
 ![Personal Knowledge capture](docs/assets/screenshots/personal-knowledge-capture.png)
+
+### Infrastructure Control
+
+**Infrastructure Control** — 全局展示 Colima、Docker Engine、Langfuse Compose 与 Langfuse Health；生命周期阶段和状态由 Backend 真实检测驱动，支持按需 Start / Stop / Restart。
+![Infrastructure Control](docs/assets/screenshots/infrastructure-control.png)
+
+**容器与健康状态** — 7 个 Langfuse 容器运行与健康状态来自同一份最新 Backend 响应；健康检查阶段持续刷新，`running` 与 `healthy` 分开呈现。
+![Infrastructure Control containers](docs/assets/screenshots/infrastructure-control-containers.png)
 
 ## Current Development
 
@@ -53,6 +61,19 @@ Langfuse 4.90.0 作为独立的 Observability 平台按需运行，不是 Workbe
 左侧 Context Directory 底部提供全局 Infrastructure 状态：Backend 检测 Colima `default` Profile、Docker Engine、`paw-langfuse` Compose Stack 与 Langfuse Health；用户可按需 Start / Stop / Restart，状态灯与阶段反馈由 Backend 真实状态驱动。
 
 Stop 前会检查是否存在非 `paw-langfuse` 运行中工作负载；发现冲突时只阻止关闭，不停止其他工作负载。停止会保留 Langfuse 命名卷，不执行 `docker compose down -v`。详见 [Infrastructure Control v1](docs/implementation/infrastructure-control-v1.md)。
+
+## Project Archive
+
+Project Archive 在当前 Workbench 中尚未形成独立的产品模块，也没有独立的运行时数据模型、UI 或 API；它不等同于 Project Replay、Personal Knowledge 或 Personal Arsenal。
+
+当前可确认的项目存档资料是仓库级工程记录：
+
+- `docs/architecture/`、`docs/governance/`、`docs/roadmap/`：架构边界、工程治理与路线图；
+- `docs/implementation/`：实施记录、验收结论与阶段证据；
+- [功能历史](reports/FEATURE_HISTORY.md)：已交付功能与当前施工里程碑；
+- `reports/`：本地施工与审计记录，Git 忽略，不作为正式验收文档。
+
+这些记录用于追溯技术决策、工程过程、验收证据和功能演进，帮助后续任务复用既有上下文。若未来在 Workbench 中提供 Project Archive 产品能力，需要单独定义归档对象、证据链、版本与保留策略、检索方式及其与其他产品的边界；当前不宣称该产品能力已经实现。
 
 ## 快速开始
 
