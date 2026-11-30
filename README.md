@@ -70,8 +70,8 @@ Project Archive 在当前 Workbench 中尚未形成独立的产品模块，也�
 
 - `docs/architecture/`、`docs/governance/`、`docs/roadmap/`：架构边界、工程治理与路线图；
 - `docs/implementation/`：实施记录、验收结论与阶段证据；
-- [功能历史](reports/FEATURE_HISTORY.md)：已交付功能与当前施工里程碑；
-- `reports/`：本地施工与审计记录，Git 忽略，不作为正式验收文档。
+- [功能历史](reports/FEATURE_HISTORY.md)：已纳入 Git 管理的正式项目功能历史；
+- `reports/` 下其他本地施工与审计记录：默认由 Git 忽略，不作为正式验收文档。
 
 这些记录用于追溯技术决策、工程过程、验收证据和功能演进，帮助后续任务复用既有上下文。若未来在 Workbench 中提供 Project Archive 产品能力，需要单独定义归档对象、证据链、版本与保留策略、检索方式及其与其他产品的边界；当前不宣称该产品能力已经实现。
 
@@ -175,7 +175,7 @@ products/                 三个平级产品定位
 skills/                   知识分析 Skill 文档
 scripts/                  workbench.sh / backup.sh / restore.sh
 infra/langfuse/           独立、按需启动的 Langfuse Observability 部署
-reports/                  本地工作报告（Git 忽略）
+reports/                  FEATURE_HISTORY.md 已跟踪；其他本地报告默认 Git 忽略
 backups/                  本地备份（Git 忽略）
 ```
 
