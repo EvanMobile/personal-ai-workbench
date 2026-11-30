@@ -61,6 +61,12 @@ Langfuse 是独立、按需启动的观测服务，不是 API 启动依赖。服
 - 不将文档全文、用户隐私内容或完整 Chunk 默认发送到 Langfuse。
 - Workbench 启动和普通业务执行不依赖 Docker、Colima 或 Langfuse。
 
+## Infrastructure Control（按需）
+
+`/api/v1/infrastructure/status` 返回 Colima、Docker、Compose、Langfuse Health 与当前操作状态；`/api/v1/infrastructure/actions/{start|stop|restart}` 创建异步生命周期操作。Backend Host Executor 只执行固定 argv 命令，不接收任意 Shell。
+
+Stop 前会检查所有运行中容器是否属于 `paw-langfuse`；Docker 不可用、`docker ps`/`inspect` 失败或其他工作负载存在时返回 blocked，不关闭 Colima。Colima 停止必须明确确认 `Stopped`，查询失败或 Profile 缺失不算成功。当前使用 `default` Colima Profile，不迁移或重建数据卷。详见 [Infrastructure Control v1](../../docs/implementation/infrastructure-control-v1.md)。
+
 ## 主要 API
 
 ### Capture

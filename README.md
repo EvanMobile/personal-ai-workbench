@@ -48,6 +48,12 @@ Langfuse 4.90.0 作为独立的 Observability 平台按需运行，不是 Workbe
 - Smoke Test 使用 `workbench.observability.smoke_test` 验证 Trace；它是独立观测验证，不是 M05 Run 集成验证。
 - 当前限制与未验证事项见 [Langfuse Phase 1 验收归档](docs/implementation/langfuse-observability-phase-1.md)。
 
+### Infrastructure Control
+
+左侧 Context Directory 底部提供全局 Infrastructure 状态：Backend 检测 Colima `default` Profile、Docker Engine、`paw-langfuse` Compose Stack 与 Langfuse Health；用户可按需 Start / Stop / Restart，状态灯与阶段反馈由 Backend 真实状态驱动。
+
+Stop 前会检查是否存在非 `paw-langfuse` 运行中工作负载；发现冲突时只阻止关闭，不停止其他工作负载。停止会保留 Langfuse 命名卷，不执行 `docker compose down -v`。详见 [Infrastructure Control v1](docs/implementation/infrastructure-control-v1.md)。
+
 ## 快速开始
 
 ```bash
@@ -171,6 +177,7 @@ backups/                  本地备份（Git 忽略）
 - [RAG Lab Dataset / Source 实施记录](docs/implementation/rag-lab-b2-dataset-source-closeout.md)
 - [Langfuse Observability Phase 1 验收归档](docs/implementation/langfuse-observability-phase-1.md)
 - [Langfuse 部署与使用说明](infra/langfuse/README.md)
+- [Infrastructure Control v1](docs/implementation/infrastructure-control-v1.md)
 - [Claude Code Permission Policy](docs/governance/claude-code-permission-policy.md)
 - [总体架构](docs/architecture/overview.md)
 - [七模块职责](docs/architecture/module-responsibilities-and-dependencies.md)

@@ -209,6 +209,95 @@ export interface AssetPatch {
   dossier_id?: string | null
 }
 
+/* Infrastructure Control types */
+
+export type InfrastructureOverall =
+  | 'running'
+  | 'stopped'
+  | 'starting'
+  | 'stopping'
+  | 'degraded'
+  | 'failed'
+  | 'blocked'
+  | 'unknown'
+
+export type InfrastructureAction = 'start' | 'stop' | 'restart'
+
+export interface InfrastructureOperation {
+  id: string
+  action: InfrastructureAction
+  state: string
+  stage: string
+  message: string
+  error: string | null
+  started_at: string
+  updated_at: string
+  completed_at: string | null
+  stage_history: Array<{ stage: string; at: string }>
+}
+
+export interface InfrastructureColima {
+  profile: string
+  available: boolean
+  running: boolean
+  state: string
+  cpus: number | null
+  memory_bytes: number | null
+  memory_gib: number | null
+  disk_bytes: number | null
+  disk_gib: number | null
+  error: string | null
+}
+
+export interface InfrastructureDocker {
+  available: boolean
+  context: string | null
+  socket: string
+  server_version: string | null
+  error: string | null
+}
+
+export interface InfrastructureContainer {
+  name: string
+  project: string | null
+  service: string | null
+  running: boolean
+  status: string
+  health: string
+  expected: boolean
+}
+
+export interface InfrastructureCompose {
+  project: string
+  running: boolean
+  container_count: number
+  all_expected_running: boolean
+  all_expected_healthy: boolean
+  containers: InfrastructureContainer[]
+}
+
+export interface InfrastructureHealth {
+  url: string
+  status: 'healthy' | 'unhealthy' | 'unreachable'
+  http_status: number | null
+  version: string | null
+  error: string | null
+}
+
+export interface InfrastructureStatus {
+  checked_at: string
+  overall: InfrastructureOverall
+  operation: InfrastructureOperation | null
+  colima: InfrastructureColima
+  docker: InfrastructureDocker
+  compose: InfrastructureCompose
+  langfuse: InfrastructureHealth
+  other_workloads: InfrastructureContainer[]
+  stop_blocked: boolean
+  stop_block_reason: string | null
+  expected_containers: string[]
+}
+
 /* UI routing types */
 
 export type ViewKind =
@@ -228,6 +317,7 @@ export type ViewKind =
   | 'rag-run'
   | 'project-replay'
   | 'arsenal'
+  | 'infrastructure'
 
 export interface ViewParams {
   id?: string

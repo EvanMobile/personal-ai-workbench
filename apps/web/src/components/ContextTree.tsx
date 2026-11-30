@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import type { OpenView, ViewKind, WorkspaceTab } from '../types'
+import type { InfrastructureOverall, OpenView, ViewKind, WorkspaceTab } from '../types'
 import { cx } from '../utils'
 import { Icon, type IconName } from './Icon'
 import { MicroLabel } from './ui'
 import { useI18n } from '../i18n'
+import { useInfrastructureContext } from '../contexts/InfrastructureContext'
 
 interface ContextTreeProps {
   activeTab: WorkspaceTab | null
@@ -21,6 +22,8 @@ export function ContextTree({ activeTab, openView, apiStatus }: ContextTreeProps
   const [arsenalOpen, setArsenalOpen] = useState(false)
   const [ragOpen, setRagOpen] = useState(true)
   const [wikiOpen, setWikiOpen] = useState(true)
+  const [infraOpen, setInfraOpen] = useState(false)
+  const { data: infrastructure, loading: infrastructureLoading } = useInfrastructureContext()
 
   const openProduct = (kind: 'project-replay' | 'arsenal', title: string) => {
     openView(kind, undefined, title)
@@ -30,6 +33,31 @@ export function ContextTree({ activeTab, openView, apiStatus }: ContextTreeProps
     setWikiOpen(true)
     openView('dossiers', undefined, t('nav.dossiers'))
   }
+
+  const infrastructureOverall: InfrastructureOverall | 'checking' =
+    infrastructure?.overall ?? (infrastructureLoading ? 'checking' : 'unknown')
+  const infrastructureLabel = (() => {
+    switch (infrastructureOverall) {
+      case 'running':
+        return t('infrastructure.running')
+      case 'stopped':
+        return t('infrastructure.stopped')
+      case 'starting':
+        return t('infrastructure.starting')
+      case 'stopping':
+        return t('infrastructure.stopping')
+      case 'degraded':
+        return t('infrastructure.degraded')
+      case 'failed':
+        return t('infrastructure.failed')
+      case 'blocked':
+        return t('infrastructure.blocked')
+      case 'checking':
+        return t('infrastructure.checking')
+      default:
+        return t('infrastructure.unknown')
+    }
+  })()
 
   return (
     <aside className="context-panel" aria-label={t('nav.contextDirectory')}>
@@ -241,6 +269,49 @@ export function ContextTree({ activeTab, openView, apiStatus }: ContextTreeProps
             <span className="shortcut-hint">⌘N</span>
           </button>
         </div>
+      </div>
+
+      <div className="infra-nav">
+        <div className="tree-row tree-row-product infra-nav-head">
+          <button
+            type="button"
+            className="tree-chevron-button"
+            aria-label={infraOpen ? t('nav.collapseInfrastructure') : t('nav.expandInfrastructure')}
+            aria-expanded={infraOpen}
+            onClick={() => setInfraOpen((value) => !value)}
+          >
+            <Icon name={infraOpen ? 'chevron-down' : 'chevron-right'} size={11} />
+          </button>
+          <button
+            type="button"
+            className={cx('tree-product-label', activeTab?.kind === 'infrastructure' && 'active')}
+            onClick={() => {
+              setInfraOpen(true)
+              openView('infrastructure', undefined, t('nav.infrastructure'))
+            }}
+          >
+            <span
+              className={cx('infra-status-light', `infra-status-${infrastructureOverall}`)}
+              title={infrastructureLabel}
+              aria-label={infrastructureLabel}
+            />
+            <span className="tree-icon">
+              <Icon name="activity" size={13} />
+            </span>
+            <span className="tree-label">{t('nav.infrastructure')}</span>
+            <span className="infra-status-text">{infrastructureLabel}</span>
+          </button>
+        </div>
+        {infraOpen && (
+          <div className="tree-subtree">
+            <TreeLeaf
+              icon="database"
+              label={t('nav.langfuse')}
+              active={activeTab?.kind === 'infrastructure'}
+              onClick={() => openView('infrastructure', undefined, t('nav.infrastructure'))}
+            />
+          </div>
+        )}
       </div>
 
       <div className="context-footer">

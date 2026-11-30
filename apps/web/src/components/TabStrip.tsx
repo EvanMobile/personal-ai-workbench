@@ -20,6 +20,7 @@ const kindIcon: Record<ViewKind, IconName> = {
   'rag-run': 'activity',
   'project-replay': 'terminal',
   arsenal: 'layers',
+  infrastructure: 'activity',
 }
 
 interface TabStripProps {

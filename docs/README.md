@@ -22,6 +22,7 @@ Owner 决策 / 已批准 ADR
 - [PROJECT_CONTEXT.md](../PROJECT_CONTEXT.md) — 项目上下文、治理、当前阶段与边界。
 - [B2 Dataset / Source 正式验收记录](implementation/rag-lab-b2-dataset-source-closeout.md) — B2 核心 `PASS WITH WARNINGS`；M1-B 整体 `NOT READY`；B3 完整施工 `NOT READY`。
 - [Langfuse Observability Phase 1 验收归档](implementation/langfuse-observability-phase-1.md) — `ACCEPTED`；独立、按需启动的观测服务，不是 Workbench 运行依赖，不是 M05 Run 集成。
+- [Infrastructure Control v1](implementation/infrastructure-control-v1.md) — 已实现并验证；管理 Langfuse 与当前 Colima `default` Profile 生命周期，不迁移或重建数据。
 - [RAG Lab 当前状态快照（2026-11-30）](implementation/rag-lab-current-status-2026-11-30.md) — 历史快照，保留其原始时间与状态；当前施工以更新的验收记录和 `PROJECT_CONTEXT.md` 为准。
 - [Claude Code Permission Policy](governance/claude-code-permission-policy.md) — 项目级权限策略、分层、验证与未解决问题。
 
@@ -62,6 +63,7 @@ Owner 决策 / 已批准 ADR
 
 - [Langfuse Observability Phase 1 验收归档](implementation/langfuse-observability-phase-1.md) — `ACCEPTED`；验证范围、限制与未验证事项以正文为准。
 - [Langfuse 部署与使用说明](../infra/langfuse/README.md)
+- [Infrastructure Control v1](implementation/infrastructure-control-v1.md) — 全局状态、生命周期、Host Executor 与数据保护边界。
 
 ## 7. 当前本地未跟踪的设计文件
 

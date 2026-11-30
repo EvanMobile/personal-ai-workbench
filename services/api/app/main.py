@@ -15,6 +15,7 @@ from app.api.v1.chat.router import router as chat_router
 from app.api.v1.client.ingestion.captures import router as capture_router
 from app.api.v1.dossier.router import router as dossier_router
 from app.api.v1.dingtalk.router import router as dingtalk_router
+from app.api.v1.infrastructure.router import router as infrastructure_router
 from app.api.v1.knowledge.router import router as knowledge_router
 from app.api.v1.page.router import router as page_router
 from app.api.v1.rag.errors import (
@@ -57,6 +58,7 @@ app.include_router(artifact_router)
 app.include_router(chat_router)
 app.include_router(dingtalk_router)
 app.include_router(rag_router)
+app.include_router(infrastructure_router)
 
 app.add_exception_handler(RagAPIError, rag_api_error_handler)
 app.add_exception_handler(RequestValidationError, rag_request_validation_handler)

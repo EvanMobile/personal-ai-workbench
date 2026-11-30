@@ -11,6 +11,9 @@ import type {
   DossierSummary,
   Draft,
   HealthResponse,
+  InfrastructureAction,
+  InfrastructureOperation,
+  InfrastructureStatus,
   KnowledgeStats,
   MessageExchange,
   PageDetailData,
@@ -128,6 +131,16 @@ function q(value: string): string {
 
 export const api = {
   health: (signal?: AbortSignal) => request<HealthResponse>('/health', { signal }),
+
+  infrastructureStatus: (signal?: AbortSignal) =>
+    request<InfrastructureStatus>('/infrastructure/status', { signal }),
+
+  infrastructureAction: (action: InfrastructureAction, signal?: AbortSignal) =>
+    request<InfrastructureOperation>(`/infrastructure/actions/${action}`, {
+      method: 'POST',
+      body: {},
+      signal,
+    }),
 
   stats: (signal?: AbortSignal) => request<KnowledgeStats>('/knowledge/stats', { signal }),
 

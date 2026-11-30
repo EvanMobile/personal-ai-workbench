@@ -11,6 +11,7 @@ import {
 import { api } from './api'
 import { ChatPanel } from './components/ChatPanel'
 import { ContextTree } from './components/ContextTree'
+import { InfrastructureStatusProvider } from './contexts/InfrastructureContext'
 import { Icon } from './components/Icon'
 import { LanguageSwitcher } from './components/LanguageSwitcher'
 import { TabStrip } from './components/TabStrip'
@@ -26,6 +27,7 @@ import { DossierDetailView } from './views/DossierDetailView'
 import { DossiersView } from './views/DossiersView'
 import { DraftView } from './views/DraftView'
 import { HomeView } from './views/HomeView'
+import { InfrastructureView } from './views/InfrastructureView'
 import { PageReaderView } from './views/PageReaderView'
 import { PagesView } from './views/PagesView'
 import { PlaceholderView } from './views/PlaceholderView'
@@ -77,6 +79,7 @@ const VIEW_KINDS = new Set<ViewKind>([
   'rag-run',
   'project-replay',
   'arsenal',
+  'infrastructure',
 ])
 
 const SINGLETON_VIEWS = new Set<ViewKind>([
@@ -89,6 +92,7 @@ const SINGLETON_VIEWS = new Set<ViewKind>([
   'rag-dossiers',
   'project-replay',
   'arsenal',
+  'infrastructure',
 ])
 
 function defaultTitle(
@@ -130,6 +134,8 @@ function defaultTitle(
       return t('tabs.projectReplay')
     case 'arsenal':
       return t('tabs.arsenal')
+    case 'infrastructure':
+      return t('tabs.infrastructure')
     default:
       return t('tabs.untitled')
   }
@@ -178,6 +184,8 @@ function routeFromLocation(): RouteState | null {
         return { kind: 'project-replay' }
       case 'arsenal':
         return { kind: 'arsenal' }
+      case 'infrastructure':
+        return { kind: 'infrastructure' }
       default:
         return null
     }
@@ -239,6 +247,8 @@ function pathForTab(kind: ViewKind, params?: ViewParams): string {
       return '/project-replay'
     case 'arsenal':
       return '/arsenal'
+    case 'infrastructure':
+      return '/infrastructure'
     default:
       return '/'
   }
@@ -405,6 +415,8 @@ export default function App() {
         return t('tabs.projectReplay')
       case 'arsenal':
         return t('tabs.arsenal')
+      case 'infrastructure':
+        return t('tabs.infrastructure')
       case 'card':
         return tab.title || t('tabs.card')
       case 'dossier':
@@ -663,8 +675,9 @@ export default function App() {
   } as CSSProperties
 
   return (
-    <div className={cx('app-shell', immersive && 'app-shell-immersive')} style={style}>
-      <header className="app-chrome">
+    <InfrastructureStatusProvider>
+      <div className={cx('app-shell', immersive && 'app-shell-immersive')} style={style}>
+        <header className="app-chrome">
         <div className="brand-bar">
           <div className="brand">
             <span className="brand-glyph">
@@ -799,6 +812,7 @@ export default function App() {
         )}
       </div>
     </div>
+    </InfrastructureStatusProvider>
   )
 }
 
@@ -911,6 +925,8 @@ function renderTab(
       return <PlaceholderView kind="project-replay" openView={openView} />
     case 'arsenal':
       return <PlaceholderView kind="arsenal" openView={openView} />
+    case 'infrastructure':
+      return <InfrastructureView />
     default:
       return <HomeView openView={openView} />
   }

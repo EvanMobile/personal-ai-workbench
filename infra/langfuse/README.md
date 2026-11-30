@@ -6,6 +6,8 @@ Langfuse 是 Personal AI Workbench 的**独立 Observability 服务**，用于�
 
 本目录提供独立部署配置、生命周期脚本和 Phase 1 使用说明。Langfuse 按需启动，不进入 Workbench 的默认启动流程。Phase 1 的验收范围、限制和未验证事项见 [Langfuse Observability Phase 1 验收归档](../../docs/implementation/langfuse-observability-phase-1.md)。
 
+Workbench 的 [Infrastructure Control v1](../../docs/implementation/infrastructure-control-v1.md) 通过 Backend Host Executor 管理当前 Colima `default` Profile 与 `paw-langfuse` Compose Stack；不迁移 Profile 或数据卷。
+
 ## 2. 部署组件与镜像版本
 
 Compose 固定以下版本，不使用浮动 `latest`：
