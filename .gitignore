@@ -96,8 +96,9 @@ services/api/.data/
 backups/
 **/rag-snapshots/
 **/.snapshots/
-*.sqlite
-*.sqlite3
+
+# 本地 SQLite 运行数据由目录级规则覆盖（services/api/.data/、.run/、backups/、tmp/、temp/）；
+# 不使用全局 *.sqlite / *.sqlite3，避免误伤正式测试 Fixture 或示例数据库。
 
 # Test scratch data
 services/api/tests/.test-data/

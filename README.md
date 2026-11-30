@@ -1,32 +1,42 @@
 # Personal AI Workbench
 
-Personal AI Workbench 是一个由多个独立产品组成的个人 AI 工作台，聚焦工程经验复现、可复用工程能力与技术知识资产。三个产品保持平级，拥有各自独立的业务边界。
+Personal AI Workbench 是面向个人专业工作与工程实践的 AI Workbench。它将个人知识管理、可复用工程资产与项目经验回放组织在同一个工作台中，并通过 RAG Foundation 与 Agent Engineering 基础设施连接知识、实验与智能工作流。
 
-当前工程同时承载 RAG Foundation、Agent Harness / Agent Applications 的演进基础；产品侧以 Personal Knowledge、Personal Arsenal、Project Replay 为长期方向。已实现与规划中的能力在本文档中明确区分。
+产品方向包括 Personal Knowledge、Personal Arsenal 与 Project Replay，三者保持平级，各自拥有独立业务边界。当前工作台以 Personal Knowledge 与 RAG Lab 为主要产品界面，持续演进为可观察、可实验、可评估的个人 AI 工作环境。
 
 ## Product Preview
 
-以下截图来自当前已实现的 Personal Knowledge UI，不使用静态设计稿；RAG Lab 的数据集/执行界面尚未纳入本轮展示截图。
+以下截图来自当前运行中的产品界面，按 Workbench、RAG Lab 与 Personal Knowledge 的顺序展示工作台的主要形态。
 
-**Workbench overview** — 三栏 IDE 式工作台：Context Directory、Focused Artifact 与 AI Chat 面板，顶部保留工作标签。
+### Workbench Overview
+
+**工作台概览** — 三栏 IDE 式布局：Context Directory 组织上下文，中央工作区承载当前任务，AI Chat 保留对话与建议；左侧导航串联 Personal Knowledge 与 RAG Lab，顶部以工作标签管理并行任务。
 ![Workbench overview](docs/assets/screenshots/workbench-overview.png)
 
-**Capture → Draft → Publish** — Mock Digest 明确标注规则模拟；Draft 经人工审阅后显式 Publish。
-![Capture, draft and publish](docs/assets/screenshots/capture-draft-publish.png)
+### RAG Lab
 
-**Dossier → Page** — 卡片组织为 Dossier，并生成带来源与版本的 Page Reader。
-![Dossier and page reader](docs/assets/screenshots/dossier-page-reader.png)
+**RAG Lab — 数据集管理** — 从数据集入口导入 PDF/TXT、管理原始资料，并从同一工作台进入后续检索实验。
+![RAG Lab datasets](docs/assets/screenshots/rag-lab-datasets.png)
 
-**Visual Artifact** — 已发布知识卡的视觉产物与来源信息；可查看 [完整 Artifact PNG](docs/assets/screenshots/visual-artifact.png)。
-![Visual artifact in card detail](docs/assets/screenshots/visual-artifact-card.png)
+**RAG Lab — Dataset / Source 详情** — 查看原始文件、大小、校验信息与处理状态，为解析、分块与检索实验保留可追溯输入。
+![RAG Lab dataset detail](docs/assets/screenshots/rag-lab-dataset-detail.png)
 
-## 当前阶段（2026-12-01）
+RAG Lab 将 Dataset / Source 管理与后续解析、检索实验组织在同一工作台中，持续形成可观察、可实验的知识检索环境。
 
-- **B2 Dataset / Source 核心：PASS WITH WARNINGS。** Dataset/Source API、Storage、SHA256、去重、补偿、FE 与测试已实现；详见 [B2 正式验收记录](docs/implementation/rag-lab-b2-dataset-source-closeout.md)。
-- **M1-B 整体：NOT READY。** Parser、Page/Block、Parsing Worker、Backup/Restore 源文件覆盖、MD 支持与 PyMuPDF License 尚未闭合。
-- **B3 完整施工：NOT READY。** B3-A 的 Shared UoW、Page Schema、`parse_run_id` 唯一约束、Verified Source Snapshot 与 M06 ParsingFacade 尚未完成。
-- **M1-A / B1 / M05：** M1-A Execution & Dossier、B1 Schema/Migration/Parser Contract、M05 Runtime Enhancement 已完成并提交；M05 是唯一 Execution Runtime。
-- **B3 / M2：** 设计仍待架构复核；Parser 与 Chunking 尚未实现。M2 必须等待 B3 验收。
+### Personal Knowledge
+
+**Capture** — 将文本、文件等原始上下文送入 Digest、卡片、Dossier 与 Page 流程，形成可持续积累的知识资产。
+![Personal Knowledge capture](docs/assets/screenshots/personal-knowledge-capture.png)
+
+## Current Development
+
+Personal AI Workbench 正从 Personal Knowledge 的本地知识闭环，延伸到 RAG Foundation 与 Agent Engineering：
+
+- Personal Knowledge 已建立从 Capture、Digest 到 Card、Dossier、Page 与 Visual Artifact 的知识资产工作流。
+- RAG Lab 已具备 Dataset / Source 管理基础，正在建设文档解析、Chunking、Embedding、向量索引、Retrieval 与 Evaluation。
+- M05 Execution Runtime 为 RAG 实验与后续 Agent 工作流提供统一运行基础；Project Replay、Personal Arsenal 与 Agent Applications 是工作台后续持续演进的重要方向。
+
+详细架构、实施记录与阶段计划见 [RAG Lab Dataset / Source 实施记录](docs/implementation/rag-lab-b2-dataset-source-closeout.md) 与 [工程路线图](docs/roadmap/engineering-roadmap-v1.0.md)。
 
 ## 快速开始
 
@@ -56,9 +66,7 @@ brew install postgresql@17
 
 ## 本地服务生命周期
 
-`workbench.sh start` 统一启动 PostgreSQL、API、RAG Worker 和 Vite；Worker 使用
-`.run/worker.heartbeat` 与 `/api/v1/rag/runtime/worker` 做就绪判断，而不是只检查 PID。
-Worker 未就绪或 heartbeat 过期时，`status` 会报告 `degraded`，不会误报 Workbench ready。
+`workbench.sh start` 统一启动 PostgreSQL、API、RAG Worker 和 Vite；Worker 通过 heartbeat 与 runtime 接口确认就绪，`status` 会显示各服务的实际运行状态。
 
 ```bash
 ./scripts/workbench.sh status
@@ -68,27 +76,28 @@ Worker 未就绪或 heartbeat 过期时，`status` 会报告 `degraded`，不会
 
 默认 `stop` 停止 Worker、API、Web 并保留 PostgreSQL；PostgreSQL 可被其他本地工作流共享，只有 `stop --all` 才停止它。
 
-## 当前能力
+## 产品能力
 
-### Personal Knowledge（P1.M1 基线）
+### Personal Knowledge
 
-- **Capture**：文本、URL（仅保存不抓取）、UTF-8 文本文件上传；Raw Content 持久化。
-- **Digest**：Mock Provider 生成六节 Card Draft（What / Accuracy / Decision / Value / Action / Pipeline）。
-- **人工修订与发布**：只有用户显式 Publish 才生成正式 Card；旧版本保留。
+- **Capture**：支持文本、URL 与 UTF-8 文本文件，保留原始输入与来源。
+- **Digest**：生成六节 Card Draft（What / Accuracy / Decision / Value / Action / Pipeline）；当前以本地规则运行，后续接入真实模型。
+- **人工修订与发布**：用户显式 Publish 后生成正式 Card，旧版本保留。
 - **知识资产**：分类、标签、Dossier 归档、Page 生成与版本化。
-- **Visual Artifact**：跨业务共享服务，按知识内容渲染 PNG 知识卡片，带文件缓存、来源版本与校验。
+- **Visual Artifact**：按知识内容渲染 PNG 知识卡片，保留来源版本与校验信息。
 - **Web Workbench**：三栏 IDE 式界面、Artifact Tabs、Dossier Canvas、Card Masonry、Page Reader、沉浸式 Canvas。
-- **Global i18n**：zh-CN / en-US 即时切换；默认中文，语言偏好持久化。
-- **AI Chat**：对话历史与上下文建议；当前回复由本地规则生成，不调用外部模型。
-- **DingTalk 手动消息测试**：右侧 AI Chat 提供手动测试入口；真实消息送达由 Owner 确认。
+- **Global i18n**：zh-CN / en-US 即时切换，默认中文并持久化语言偏好。
+- **AI Chat**：对话历史与上下文建议；本地规则回复，真实模型接入规划中。
+- **DingTalk**：右侧 AI Chat 提供手动消息测试入口，用于验证外部协作通道。
 
 ### RAG Lab
 
-- **M1-A**：RAG Dossier、Execution Run/Step/Job/Worker、Runtime 事件、Evidence State、RAG FE 已实现。
-- **B1**：Dataset/Source/DocumentSet/Document/Block 六表、Migration `8e66bec94618`、Parser Contract、M03 基础 Service 已冻结。
-- **B2**：Dataset/Source API、本地文件存储、SHA256、同 Dataset 去重、上传异常补偿、Dataset/Source FE 已实现；核心验收为 PASS WITH WARNINGS。
-- **M05**：JCS Canonical JSON、Atomic Multi-Job Creation、transaction-aware Lease Guard、Shared UoW 接口已实现；M05 是唯一 Execution Runtime。
-- **尚未实现**：B3 Parser、Page/Block 解析持久化、Parsing Worker、Inspection UI、Verified Source Snapshot、M2 Chunking、Embedding/Vector/Retrieval/Evaluation。
+RAG Lab 从 Dataset / Source 管理出发，逐步建设文档解析、Chunking、Embedding、向量索引、Retrieval 与 Evaluation，形成可观察、可实验、可评估的知识检索工程环境。
+
+- **Dataset / Source 管理**：导入 PDF/TXT，保存原始文件，计算 SHA256，支持同 Dataset 去重与上传补偿。
+- **RAG 实验基础**：RAG Dossier、Execution Run/Step/Job/Worker、Runtime 事件与 Evidence State 已形成基础能力。
+- **统一执行运行时**：M05 提供 Run/Step/Job/Attempt/Event、Worker、Lease、Retry、Cancel 与 Recovery。
+- **后续演进**：文档解析、Page/Block 持久化、Parsing Worker、Verified Source Snapshot、Chunking、Embedding / Vector / Retrieval / Evaluation。
 
 ## 架构与模块边界
 
@@ -111,14 +120,14 @@ Worker 未就绪或 heartbeat 过期时，`status` 会报告 `degraded`，不会
 - React + TypeScript + Vite
 - Pillow（Artifact 渲染）
 - M05 PostgreSQL 持久化队列 + 独立 RAG Worker
-- P1.M1 默认 Mock LLM Provider；真实外部调用默认关闭
-- pgvector 是后续向量索引方向；当前尚未启用
+- 默认使用规则模拟 Provider；真实外部模型调用默认关闭
+- pgvector 预留在向量索引演进路径中
 
 ## 目录结构
 
 ```text
 apps/web/                 React + TypeScript 工作台
-apps/android/             Android 客户端（尚未实现）
+apps/android/             Android 客户端（规划中）
 services/api/             FastAPI + PostgreSQL
   app/modules/            按业务职责划分（capture/knowledge/dossier/page/artifact/chat/dingtalk/execution/evaluation/rag）
   migrations/             Alembic 迁移
@@ -139,7 +148,7 @@ backups/                  本地备份（Git 忽略）
 ./scripts/restore.sh backups/<stamp>     # 恢复到 workbench_restore 并校验行数
 ```
 
-**已知限制：** 当前 `backup.sh` / `restore.sh` 尚未覆盖 RAG Source 文件（`.data/rag-storage`）。只恢复数据库会得到 Source 行在、文件缺失的状态；该事项是 M1-B/B3 验收门禁，详见 [B2 验收记录 W1](docs/implementation/rag-lab-b2-dataset-source-closeout.md)。
+**备份说明：** 当前备份脚本覆盖数据库、上传文件与配置；RAG Source 文件的备份覆盖持续完善中，详见 [RAG Lab Dataset / Source 实施记录](docs/implementation/rag-lab-b2-dataset-source-closeout.md)。
 
 本地运行数据位于 `services/api/.data/`（uploads、rag-storage、artifacts 等），由 `.gitignore` 忽略，不应提交。
 
@@ -148,7 +157,7 @@ backups/                  本地备份（Git 忽略）
 统一入口：[docs/README.md](docs/README.md)
 
 - [工程上下文](PROJECT_CONTEXT.md)
-- [B2 Dataset / Source 正式验收记录](docs/implementation/rag-lab-b2-dataset-source-closeout.md)
+- [RAG Lab Dataset / Source 实施记录](docs/implementation/rag-lab-b2-dataset-source-closeout.md)
 - [Claude Code Permission Policy](docs/governance/claude-code-permission-policy.md)
 - [总体架构](docs/architecture/overview.md)
 - [七模块职责](docs/architecture/module-responsibilities-and-dependencies.md)
@@ -162,10 +171,8 @@ backups/                  本地备份（Git 忽略）
 - [本地启动与体验指南](docs/guides/local-workbench-preview-guide.md)
 - [API README](services/api/README.md)
 
-B3 Parser Design、M2 Chunking Design、B3 → M2 Implementation Contract 与 ADR-0001 当前仍是本地未跟踪设计文件，待 Owner/GPT 复核后单独决定是否纳入 Git；见 [docs/README.md §7](docs/README.md)。
-
 ## 治理
 
-Project Owner 拥有最终决策、授权与验收权；AI Agent 在明确授权范围内实施。Commit / Push 需要单独授权。
+Project Owner 拥有最终决策、授权与发布权；AI Agent 在明确授权范围内实施。Commit / Push 需要单独授权。
 
 Claude Code 项目权限策略见 [docs/governance/claude-code-permission-policy.md](docs/governance/claude-code-permission-policy.md)；权限配置不替代 Owner 授权，Git Push 在工具层仍需确认。
