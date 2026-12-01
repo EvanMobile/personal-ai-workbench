@@ -41,7 +41,7 @@ RAG Lab 将 Dataset / Source 管理与后续解析、检索实验组织在同一
 Personal AI Workbench 正从 Personal Knowledge 的本地知识闭环，延伸到 RAG Foundation 与 Agent Engineering：
 
 - Personal Knowledge 已建立从 Capture、Digest 到 Card、Dossier、Page 与 Visual Artifact 的知识资产工作流。
-- RAG Lab 已完成 B3-A1–A4 解析基础与 B3-B/C TXT Preflight / Parser；Parsing Worker、Data Readiness、Chunking、Embedding、向量索引、Retrieval 与 Evaluation 仍在后续阶段。
+- RAG Lab 已完成 B3-A1–A4 解析基础、B3-B/C TXT Preflight / Parser 与 M2 Core Phase 1 Native Fixed 纯 Chunking；Parsing Worker、Persistence、真实 Token / LangChain Chunking、Embedding、向量索引、Retrieval 与 Evaluation 仍在后续阶段。
 - M05 Execution Runtime 为 RAG 实验与后续 Agent 工作流提供统一运行基础；Project Replay、Personal Arsenal 与 Agent Applications 是工作台后续持续演进的重要方向。
 
 详细架构、实施记录与阶段计划见 [RAG Lab Dataset / Source 实施记录](docs/implementation/rag-lab-b2-dataset-source-closeout.md) 与 [工程路线图](docs/roadmap/engineering-roadmap-v1.0.md)。
@@ -140,16 +140,27 @@ RAG Lab 从 Dataset / Source 管理出发，逐步建设文档解析、Chunking�
   - **B3-B TXT Preflight / Quality Gate**：严格 UTF-8、NUL / 空文本 / 类型校验、BOM 与 CRLF 规范化；Preflight 与已验证 SourceInput 强绑定。
   - **B3-C TXT Parser**：生成 CanonicalDocument；TXT 使用单个逻辑 Page 和空行分段 Block，不写物理 Page 表。
   - **B3-B/C Contract Hardening**：Preflight / SourceInput 绑定，`parser_config` 仅接受白名单项。
+- **M2 Core Phase 1（Pure Chunking）已完成**：
+  - **Native Fixed Chunker**：Character 长度单位、固定窗口与 overlap。
+  - **Character Length Counter**：Python Unicode code point 计数。
+  - **CanonicalChunk / SourceSpan**：Document-global + Chunk-local 双坐标与精确来源校验。
+  - **ChunkingRequest Block Range Overlap**：非空 Block 范围重叠拒绝；零长度 Block 与 separator gap 允许。
+  - **Provider Registry**：Native Fixed 可用；LangChain / token 状态明确。
+  - **Tiktoken Offline Cache Integrity Guard**：实际缓存文件 + SHA-256 校验；未验证 hash 时阻塞。
+  - **TXT Parser → CanonicalDocument → Native Fixed Chunking** 纯内存集成测试通过。
 - **尚未开始 / 阻塞**：
   - **B3-E**：ParsingFacade / M05 Worker / Persistence / Data Readiness
-  - **M2 Chunking Core**
+  - **M2 Persistence / M05 Worker 集成**：NOT IMPLEMENTED
+  - **Tiktoken 0.14.0 真实 Token 模式**：BLOCKED；`cl100k_base` / `o200k_base` trusted SHA-256 未核实，`expected_sha256=None`
+  - **LangChain Fixed / Recursive**：BLOCKED
+  - **LlamaIndex**：Contract Only
   - **PDF Parser**：PyMuPDF License Gate
   - **Markdown Parser**：Not Implemented
 - **RAG 实验基础**：RAG Dossier、Execution Run/Step/Job/Worker、Runtime 事件与 Evidence State 已形成基础能力。
 - **统一执行运行时**：M05 提供 Run/Step/Job/Attempt/Event、Worker、Lease、Retry、Cancel 与 Recovery。
-- **后续演进**：B3-E Parsing Worker、Data Readiness、Chunking、Embedding / Vector / Retrieval / Evaluation。
+- **后续演进**：B3-E Parsing Worker、Data Readiness、M2 Persistence、真实 Token/LangChain Chunking、Embedding / Vector / Retrieval / Evaluation。
 
-> 当前边界：TXT Parser 完成不代表 Chunking 完成；CanonicalDocument 可由 TXT Parser 生成，不代表正式 Parsing Runtime / Persistence 已打通；尚未形成完整的 RAG Ingestion → Chunking → Embedding → Retrieval Pipeline。
+> 当前边界：B3 TXT Parser 与 M2 Core Phase 1 纯 Chunking 已实现，但不代表 ChunkSet Persistence、正式 Chunking Run、真实 Token/LangChain Chunking 或完整 RAG Ingestion → Chunking → Embedding → Retrieval Pipeline 已完成。
 
 ## 架构与模块边界
 
