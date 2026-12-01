@@ -26,6 +26,10 @@ from app.modules.rag.errors import (
 from app.modules.rag.models import RagDataset, RagSource
 from app.modules.rag.schemas import SourceDTO, SourceUploadResult, source_dto
 from app.modules.rag.services import require_clean_session
+from app.modules.rag.snapshot import (
+    VerifiedSourceSnapshot,
+    verified_snapshot_from_source,
+)
 from app.modules.rag.storage import LocalSourceStorage
 
 SUPPORTED_SUFFIXES = {".pdf": "application/pdf", ".txt": "text/plain"}
@@ -210,3 +214,23 @@ class SourceService:
             raise SourceNotFound(source_id)
         self._verify_stored_source(source)
         return self.storage.read_bytes(source.storage_key)
+
+    def open_verified_snapshot(
+        self, session: Session, source_id: str
+    ) -> VerifiedSourceSnapshot:
+        """Return the verified, immutable bytes the Parser must consume.
+
+        Unlike :meth:`read_verified`, this reads the stored file once and hashes
+        those exact bytes, so there is no verify-then-reread TOCTOU window.
+        """
+
+        source = session.get(RagSource, source_id)
+        if source is None:
+            raise SourceNotFound(source_id)
+        if source.size_bytes > self.max_source_bytes:
+            raise SourceTooLarge(
+                f"source exceeds the {self.max_source_bytes} byte snapshot limit"
+            )
+        return verified_snapshot_from_source(
+            source, self.storage, max_bytes=self.max_source_bytes
+        )

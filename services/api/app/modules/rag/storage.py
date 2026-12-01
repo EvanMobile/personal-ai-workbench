@@ -135,6 +135,49 @@ class LocalSourceStorage:
         except OSError as exc:
             raise SourceStorageError("failed to read stored file") from exc
 
+    def read_bytes_bounded(
+        self, storage_key: str, *, max_bytes: int
+    ) -> bytes:
+        """Read at most ``max_bytes + 1`` bytes from one open file handle.
+
+        The extra byte is used only to detect an oversized source.  The file is
+        never read fully first: if it exceeds ``max_bytes``, reading stops at
+        ``max_bytes + 1`` and ``SourceTooLarge`` is raised.  On success the
+        returned bytes are the only bytes read from the mutable path, so the
+        caller can hash them and treat them as the immutable snapshot.
+        """
+
+        if (
+            isinstance(max_bytes, bool)
+            or not isinstance(max_bytes, int)
+            or max_bytes < 0
+        ):
+            raise ValueError("max_bytes must be a non-negative int")
+
+        path = self._path(storage_key)
+        limit = max_bytes + 1
+        chunks: list[bytes] = []
+        try:
+            with path.open("rb") as handle:
+                remaining = limit
+                while remaining > 0:
+                    chunk = handle.read(min(remaining, _CHUNK_BYTES))
+                    if not chunk:
+                        break
+                    chunks.append(chunk)
+                    remaining -= len(chunk)
+        except FileNotFoundError as exc:
+            raise SourceFileMissing(storage_key) from exc
+        except OSError as exc:
+            raise SourceStorageError("failed to read stored file") from exc
+
+        content = b"".join(chunks)
+        if len(content) > max_bytes:
+            raise SourceTooLarge(
+                f"source exceeds the {max_bytes} byte snapshot read limit"
+            )
+        return content
+
     def sha256(self, storage_key: str) -> str:
         path = self._path(storage_key)
         digest = hashlib.sha256()
