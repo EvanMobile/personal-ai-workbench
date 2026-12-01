@@ -12,5 +12,8 @@
 | 2026-12-01 | RAG Lab B2 Dataset / Source 管理（已交付） |
 | 2026-12-01 | Langfuse Observability Phase 1（已交付） |
 | 2026-12-01 | Infrastructure Control v1（已交付） |
+| 2026-12-02 | RAG Lab B3-A1/A2 Shared UoW + Document Pages / Block Foundation（已交付；Runtime 92 passed；Migration b3a2d7c41e09 仅 workbench_test） |
+
+> 2026-12-02 边界备注：B3-A1/A2 已验收；A3 Source Snapshot、A4 Parser IR、Parser、Chunking 尚未交付；PDF Parser 仍受 License Gate 约束。未修改 `workbench` 开发库。
 
 维护规则：重要功能正式完成并验收后追加一行；普通代码修改、Bug Fix 和中间施工进度不追加。

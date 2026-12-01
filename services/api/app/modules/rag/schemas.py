@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
+from decimal import Decimal
 from typing import Any
 
 from app.modules.rag.models import (
+    PAGE_PARSE_STATUSES,
+    PAGE_ROTATIONS,
     RagDataset,
     RagDocument,
     RagDocumentBlock,
+    RagDocumentPage,
     RagDocumentSet,
     RagSource,
 )
@@ -113,6 +117,75 @@ class BlockList:
     offset: int
 
 
+@dataclass(frozen=True)
+class PageCreate:
+    """Input DTO for one physical PDF page.
+
+    Logical document pages (TXT/Markdown) must never be turned into this DTO:
+    ``rag_document_pages`` stores physical pages only.
+    """
+
+    page_no: int
+    char_start: int
+    char_end: int
+    parse_status: str
+    printed_page_label: str | None = None
+    width_pt: Decimal | None = None
+    height_pt: Decimal | None = None
+    rotation: int = 0
+    warnings: list[Any] = field(default_factory=list)
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if self.page_no < 1:
+            raise ValueError("page_no must be >= 1")
+        if self.rotation not in PAGE_ROTATIONS:
+            raise ValueError(
+                f"rotation must be one of {PAGE_ROTATIONS}, got {self.rotation}"
+            )
+        if self.char_start < 0:
+            raise ValueError("page char_start must be >= 0")
+        if self.char_end < self.char_start:
+            raise ValueError("page char_end must be >= char_start")
+        if self.parse_status not in PAGE_PARSE_STATUSES:
+            raise ValueError(
+                f"unsupported parse_status: {self.parse_status}"
+            )
+        if not isinstance(self.warnings, list):
+            raise ValueError("page warnings must be a list")
+        if not isinstance(self.metadata, dict):
+            raise ValueError("page metadata must be a dict")
+        if self.width_pt is not None and self.width_pt < 0:
+            raise ValueError("width_pt must be >= 0 when present")
+        if self.height_pt is not None and self.height_pt < 0:
+            raise ValueError("height_pt must be >= 0 when present")
+
+
+@dataclass(frozen=True)
+class PageDTO:
+    id: str
+    document_id: str
+    page_no: int
+    printed_page_label: str | None
+    width_pt: Decimal | None
+    height_pt: Decimal | None
+    rotation: int
+    char_start: int
+    char_end: int
+    parse_status: str
+    warnings: list[Any]
+    metadata: dict[str, Any]
+    created_at: datetime
+
+
+@dataclass(frozen=True)
+class PageList:
+    items: tuple[PageDTO, ...]
+    total: int
+    limit: int
+    offset: int
+
+
 def dataset_dto(model: RagDataset) -> DatasetDTO:
     return DatasetDTO(
         id=model.id,
@@ -188,6 +261,24 @@ def block_dto(model: RagDocumentBlock) -> BlockDTO:
         char_end=model.char_end,
         heading_path=model.heading_path,
         bbox=model.bbox,
+        metadata=model.metadata_json,
+        created_at=model.created_at,
+    )
+
+
+def page_dto(model: RagDocumentPage) -> PageDTO:
+    return PageDTO(
+        id=model.id,
+        document_id=model.document_id,
+        page_no=model.page_no,
+        printed_page_label=model.printed_page_label,
+        width_pt=model.width_pt,
+        height_pt=model.height_pt,
+        rotation=model.rotation,
+        char_start=model.char_start,
+        char_end=model.char_end,
+        parse_status=model.parse_status,
+        warnings=list(model.warnings),
         metadata=model.metadata_json,
         created_at=model.created_at,
     )

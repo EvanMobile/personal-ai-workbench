@@ -15,10 +15,12 @@ from app.modules.rag.errors import (
 )
 from app.modules.rag.models import RagSource
 from app.modules.rag.parser_contracts import ParsedBlock
+from app.modules.rag.schemas import PageCreate
 from app.modules.rag.services.blocks import DocumentBlockService
 from app.modules.rag.services.datasets import DatasetService
 from app.modules.rag.services.document_sets import DocumentSetService
 from app.modules.rag.services.documents import DocumentService
+from app.modules.rag.services.pages import PageService
 
 
 def _id(prefix: str) -> str:
@@ -117,6 +119,19 @@ def test_document_and_block_create_block_offset_and_order(db) -> None:
     )
     assert document.char_count == 6
 
+    PageService.bulk_create(
+        db,
+        document_id=document.id,
+        pages=[
+            PageCreate(
+                page_no=1,
+                char_start=0,
+                char_end=6,
+                parse_status="succeeded",
+            )
+        ],
+    )
+
     blocks = DocumentBlockService.bulk_create(
         db,
         document_id=document.id,
@@ -143,6 +158,204 @@ def test_document_and_block_create_block_offset_and_order(db) -> None:
     page = DocumentBlockService.list(db, document_id=document.id)
     assert [block.ordinal for block in page.items] == [1, 2]
     assert DocumentBlockService.count(db, document_id=document.id) == 2
+
+
+def test_block_ordinals_must_be_global_contiguous(db) -> None:
+    dataset = DatasetService.create(db, name="block-ordinals")
+    source = _source(db, dataset.id)
+    document_set = _document_set(db, dataset.id)
+    document = DocumentService.create(
+        db,
+        document_set_id=document_set.id,
+        source_id=source.id,
+        ordinal=1,
+        text="abcdef",
+    )
+
+    blocks = DocumentBlockService.bulk_create(
+        db,
+        document_id=document.id,
+        blocks=[
+            ParsedBlock(
+                ordinal=1,
+                block_type="text",
+                text="ab",
+                page_no=None,
+                char_start=0,
+                char_end=2,
+            ),
+            ParsedBlock(
+                ordinal=2,
+                block_type="text",
+                text="cd",
+                page_no=None,
+                char_start=2,
+                char_end=4,
+            ),
+            ParsedBlock(
+                ordinal=3,
+                block_type="text",
+                text="ef",
+                page_no=None,
+                char_start=4,
+                char_end=6,
+            ),
+        ],
+    )
+    assert [block.ordinal for block in blocks] == [1, 2, 3]
+    assert DocumentBlockService.count(db, document_id=document.id) == 3
+
+
+def test_block_ordinal_gap_is_rejected_without_partial_write(db) -> None:
+    dataset = DatasetService.create(db, name="block-ordinal-gap")
+    source = _source(db, dataset.id)
+    document_set = _document_set(db, dataset.id)
+    document = DocumentService.create(
+        db,
+        document_set_id=document_set.id,
+        source_id=source.id,
+        ordinal=1,
+        text="abcdef",
+    )
+
+    with pytest.raises(BlockOffsetInvalid):
+        DocumentBlockService.bulk_create(
+            db,
+            document_id=document.id,
+            blocks=[
+                ParsedBlock(
+                    ordinal=1,
+                    block_type="text",
+                    text="ab",
+                    page_no=None,
+                    char_start=0,
+                    char_end=2,
+                ),
+                ParsedBlock(
+                    ordinal=3,
+                    block_type="text",
+                    text="ef",
+                    page_no=None,
+                    char_start=4,
+                    char_end=6,
+                ),
+            ],
+        )
+    assert DocumentBlockService.count(db, document_id=document.id) == 0
+
+
+def test_block_ordinal_must_start_at_one(db) -> None:
+    dataset = DatasetService.create(db, name="block-ordinal-start")
+    source = _source(db, dataset.id)
+    document_set = _document_set(db, dataset.id)
+    document = DocumentService.create(
+        db,
+        document_set_id=document_set.id,
+        source_id=source.id,
+        ordinal=1,
+        text="abcdef",
+    )
+
+    with pytest.raises(BlockOffsetInvalid):
+        DocumentBlockService.bulk_create(
+            db,
+            document_id=document.id,
+            blocks=[
+                ParsedBlock(
+                    ordinal=2,
+                    block_type="text",
+                    text="cd",
+                    page_no=None,
+                    char_start=2,
+                    char_end=4,
+                ),
+                ParsedBlock(
+                    ordinal=3,
+                    block_type="text",
+                    text="ef",
+                    page_no=None,
+                    char_start=4,
+                    char_end=6,
+                ),
+            ],
+        )
+    assert DocumentBlockService.count(db, document_id=document.id) == 0
+
+
+def test_block_ordinal_duplicate_is_rejected(db) -> None:
+    dataset = DatasetService.create(db, name="block-ordinal-duplicate")
+    source = _source(db, dataset.id)
+    document_set = _document_set(db, dataset.id)
+    document = DocumentService.create(
+        db,
+        document_set_id=document_set.id,
+        source_id=source.id,
+        ordinal=1,
+        text="abcdef",
+    )
+
+    with pytest.raises(BlockOffsetInvalid):
+        DocumentBlockService.bulk_create(
+            db,
+            document_id=document.id,
+            blocks=[
+                ParsedBlock(
+                    ordinal=1,
+                    block_type="text",
+                    text="ab",
+                    page_no=None,
+                    char_start=0,
+                    char_end=2,
+                ),
+                ParsedBlock(
+                    ordinal=1,
+                    block_type="text",
+                    text="cd",
+                    page_no=None,
+                    char_start=2,
+                    char_end=4,
+                ),
+            ],
+        )
+    assert DocumentBlockService.count(db, document_id=document.id) == 0
+
+
+def test_block_ordinal_order_must_follow_canonical_text(db) -> None:
+    dataset = DatasetService.create(db, name="block-ordinal-order")
+    source = _source(db, dataset.id)
+    document_set = _document_set(db, dataset.id)
+    document = DocumentService.create(
+        db,
+        document_set_id=document_set.id,
+        source_id=source.id,
+        ordinal=1,
+        text="abcdef",
+    )
+
+    with pytest.raises(BlockOffsetInvalid):
+        DocumentBlockService.bulk_create(
+            db,
+            document_id=document.id,
+            blocks=[
+                ParsedBlock(
+                    ordinal=1,
+                    block_type="text",
+                    text="ef",
+                    page_no=None,
+                    char_start=4,
+                    char_end=6,
+                ),
+                ParsedBlock(
+                    ordinal=2,
+                    block_type="text",
+                    text="ab",
+                    page_no=None,
+                    char_start=0,
+                    char_end=2,
+                ),
+            ],
+        )
+    assert DocumentBlockService.count(db, document_id=document.id) == 0
 
 
 def test_block_offset_validation_and_atomic_batch(db) -> None:

@@ -17,6 +17,7 @@ from app.modules.rag.models import (
     RagDataset,
     RagDocument,
     RagDocumentBlock,
+    RagDocumentPage,
     RagDocumentSet,
     RagSource,
 )
@@ -29,6 +30,8 @@ B1_TABLES = {
     "rag_document_blocks",
     "rag_dossier_datasets",
 }
+
+B3_A2_REVISION = "b3a2d7c41e09"
 
 
 def _id(prefix: str) -> str:
@@ -90,7 +93,13 @@ def test_b1_has_exactly_one_migration_after_m1a() -> None:
     b1 = [rev for rev in revisions if rev.down_revision == "acfc2ed0fc2e"]
     assert len(b1) == 1
     assert b1[0].revision == "8e66bec94618"
-    assert script.get_current_head() == b1[0].revision
+
+    b3_a2 = [
+        rev for rev in revisions if rev.down_revision == "8e66bec94618"
+    ]
+    assert len(b3_a2) == 1
+    assert b3_a2[0].revision == B3_A2_REVISION
+    assert script.get_current_head() == B3_A2_REVISION
 
 
 def test_key_unique_constraints() -> None:
@@ -217,6 +226,19 @@ def test_document_one_source_per_document_set(db) -> None:
 
 def test_block_constraints_and_offset_text(db) -> None:
     dataset, source, document_set, document = _make_dataset_source_document(db)
+    db.add(
+        RagDocumentPage(
+            id=_id("rdpg"),
+            document_id=document.id,
+            page_no=1,
+            char_start=0,
+            char_end=5,
+            parse_status="succeeded",
+            warnings=[],
+            metadata_json={},
+        )
+    )
+    db.commit()
 
     with pytest.raises(IntegrityError):
         db.add(
@@ -283,4 +305,4 @@ def test_dossier_join_cascade_keeps_dataset(db) -> None:
 def test_b1_alembic_head_is_current() -> None:
     with engine.connect() as connection:
         version = connection.scalar(text("SELECT version_num FROM alembic_version"))
-    assert version == "8e66bec94618"
+    assert version == B3_A2_REVISION

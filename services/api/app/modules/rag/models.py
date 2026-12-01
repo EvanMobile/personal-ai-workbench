@@ -7,6 +7,7 @@ execution tables or M06 evaluation/dossier models.
 from __future__ import annotations
 
 from datetime import datetime
+from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import (
@@ -17,9 +18,11 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     Index,
     Integer,
+    Numeric,
     String,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -40,6 +43,8 @@ SOURCE_PARSE_STATUSES = (
 )
 DOCUMENT_SET_STATUSES = ("building", "ready", "partial", "failed")
 BLOCK_TYPES = ("text", "heading", "code", "table", "figure", "list", "unknown")
+PAGE_ROTATIONS = (0, 90, 180, 270)
+PAGE_PARSE_STATUSES = ("succeeded", "empty", "no_text_layer", "failed")
 
 
 def _values(values: tuple[str, ...]) -> str:
@@ -191,6 +196,12 @@ class RagDocumentSet(Base):
             name="ck_rag_document_sets_failed_source_count",
         ),
         Index("ix_rag_document_sets_dataset_created", "dataset_id", "created_at"),
+        Index(
+            "ux_rag_document_sets_parse_run",
+            "parse_run_id",
+            unique=True,
+            postgresql_where=text("parse_run_id IS NOT NULL"),
+        ),
     )
 
 
@@ -251,6 +262,81 @@ class RagDocument(Base):
     )
 
 
+class RagDocumentPage(Base):
+    """A physical PDF page of a RagDocument.
+
+    B1 immutable parsed-content style: rows are only written while the owning
+    DocumentSet is ``building``; there is no mutable ``updated_at`` column.
+    TXT/Markdown logical pages never create rows here.
+    """
+
+    __tablename__ = "rag_document_pages"
+
+    id: Mapped[str] = mapped_column(
+        String(64), primary_key=True, default=lambda: new_id("rdpg")
+    )
+    document_id: Mapped[str] = mapped_column(
+        ForeignKey(
+            "rag_documents.id",
+            name="fk_rag_document_pages_document",
+            ondelete="RESTRICT",
+        ),
+        nullable=False,
+    )
+    page_no: Mapped[int] = mapped_column(Integer, nullable=False)
+    printed_page_label: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    width_pt: Mapped[Decimal | None] = mapped_column(Numeric(10, 3), nullable=True)
+    height_pt: Mapped[Decimal | None] = mapped_column(Numeric(10, 3), nullable=True)
+    rotation: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    char_start: Mapped[int] = mapped_column(Integer, nullable=False)
+    char_end: Mapped[int] = mapped_column(Integer, nullable=False)
+    parse_status: Mapped[str] = mapped_column(String(32), nullable=False)
+    warnings: Mapped[list[Any]] = mapped_column(
+        JSONB, nullable=False, default=list
+    )
+    metadata_json: Mapped[dict[str, Any]] = mapped_column(
+        "metadata", JSONB, nullable=False, default=dict
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+
+    __table_args__ = (
+        UniqueConstraint(
+            "document_id", "page_no", name="uq_rag_document_pages_document_page"
+        ),
+        CheckConstraint(
+            "page_no >= 1", name="ck_rag_document_pages_page_no_positive"
+        ),
+        CheckConstraint(
+            f"rotation IN {PAGE_ROTATIONS}",
+            name="ck_rag_document_pages_rotation",
+        ),
+        CheckConstraint(
+            "char_start >= 0", name="ck_rag_document_pages_char_start"
+        ),
+        CheckConstraint(
+            "char_end >= char_start", name="ck_rag_document_pages_char_range"
+        ),
+        CheckConstraint(
+            f"parse_status IN ({_values(PAGE_PARSE_STATUSES)})",
+            name="ck_rag_document_pages_parse_status",
+        ),
+        CheckConstraint(
+            "width_pt IS NULL OR width_pt >= 0",
+            name="ck_rag_document_pages_width_nonnegative",
+        ),
+        CheckConstraint(
+            "height_pt IS NULL OR height_pt >= 0",
+            name="ck_rag_document_pages_height_nonnegative",
+        ),
+        CheckConstraint(
+            "jsonb_typeof(warnings) = 'array'",
+            name="ck_rag_document_pages_warnings_array",
+        ),
+    )
+
+
 class RagDocumentBlock(Base):
     """A structured, independently queryable piece of a Document."""
 
@@ -278,6 +364,12 @@ class RagDocumentBlock(Base):
     )
 
     __table_args__ = (
+        ForeignKeyConstraint(
+            ["document_id", "page_no"],
+            ["rag_document_pages.document_id", "rag_document_pages.page_no"],
+            name="fk_rag_document_blocks_document_page",
+            ondelete="RESTRICT",
+        ),
         UniqueConstraint(
             "document_id", "ordinal", name="uq_rag_document_blocks_document_ordinal"
         ),

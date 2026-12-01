@@ -39,8 +39,17 @@ class DocumentService:
         title: str | None = None,
         page_count: int | None = None,
         metadata: dict[str, Any] | None = None,
+        commit: bool = True,
     ) -> DocumentDTO:
-        require_clean_session(session)
+        """Create a Document inside a building DocumentSet.
+
+        ``commit=False`` runs the insert in a SAVEPOINT and only flushes, so a
+        shared-UoW caller owns COMMIT/ROLLBACK.  A known duplicate-source
+        constraint is still translated to ``DuplicateSourceDocument``; the
+        caller's outer transaction is never rolled back here.
+        """
+        if commit:
+            require_clean_session(session)
         if ordinal < 1:
             raise ValueError("document ordinal must be >= 1")
         document_set = session.get(RagDocumentSet, document_set_id)
@@ -76,15 +85,25 @@ class DocumentService:
             page_count=page_count,
             metadata_json=dict(metadata or {}),
         )
-        session.add(document)
-        try:
-            session.commit()
-        except IntegrityError as exc:
-            session.rollback()
-            if _is_duplicate_source_document_error(exc):
-                raise DuplicateSourceDocument(source_id) from exc
-            raise
-        session.refresh(document)
+        if commit:
+            session.add(document)
+            try:
+                session.commit()
+            except IntegrityError as exc:
+                session.rollback()
+                if _is_duplicate_source_document_error(exc):
+                    raise DuplicateSourceDocument(source_id) from exc
+                raise
+            session.refresh(document)
+        else:
+            try:
+                with session.begin_nested():
+                    session.add(document)
+                    session.flush()
+            except IntegrityError as exc:
+                if _is_duplicate_source_document_error(exc):
+                    raise DuplicateSourceDocument(source_id) from exc
+                raise
         return document_dto(document)
 
     @staticmethod
@@ -93,3 +112,16 @@ class DocumentService:
         if document is None:
             raise DocumentNotFound(document_id)
         return document_dto(document)
+
+    @staticmethod
+    def get_by_source(
+        session: Session, *, document_set_id: str, source_id: str
+    ) -> DocumentDTO | None:
+        """Read-only lookup for a Document already tied to a Source."""
+        document = session.scalar(
+            select(RagDocument).where(
+                RagDocument.document_set_id == document_set_id,
+                RagDocument.source_id == source_id,
+            )
+        )
+        return document_dto(document) if document is not None else None

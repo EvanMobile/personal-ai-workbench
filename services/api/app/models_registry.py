@@ -24,6 +24,7 @@ from app.modules.rag.models import (  # noqa: F401
     RagDataset,
     RagDocument,
     RagDocumentBlock,
+    RagDocumentPage,
     RagDocumentSet,
     RagSource,
 )
