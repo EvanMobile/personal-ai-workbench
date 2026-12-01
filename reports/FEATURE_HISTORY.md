@@ -12,9 +12,12 @@
 | 2026-12-01 | RAG Lab B2 Dataset / Source 管理（已交付） |
 | 2026-12-01 | Langfuse Observability Phase 1（已交付） |
 | 2026-12-01 | Infrastructure Control v1（已交付） |
-| 2026-12-02 | RAG Lab B3-A1/A2 Shared UoW + Document Pages / Block Foundation（已交付；Runtime 92 passed；Migration b3a2d7c41e09 仅 workbench_test） |
-| 2026-12-02 | RAG Lab B3-B/B3-C TXT Preflight + TXT Parser（实现完成；含 Preflight/SourceInput 绑定与 parser_config 白名单硬化；纯单元测试 37 passed；待审查；未提交） |
+| 2026-12-02 | RAG Lab B3-A1/A2 Shared UoW + Document Pages / Block Foundation（已交付；Commit db3e0fc；Runtime 92 passed；Migration b3a2d7c41e09 仅 workbench_test） |
+| 2026-12-02 | RAG Lab B3-A3/A4 Verified Source Snapshot + Canonical Parser IR（已验收；Commit d283a54；A3/A4 纯单元回归 65 passed） |
+| 2026-12-02 | RAG Lab B3-B/C TXT Preflight + TXT Parser（实现完成；纯单元测试 29 passed） |
+| 2026-12-02 | RAG Lab B3-B/C Contract Hardening（Preflight / SourceInput 绑定 + parser_config 白名单；纯单元测试 37 passed） |
+| 2026-12-02 | RAG Lab B3-B/C Git Finalization（Commit e75e7af，Push 成功；A3/A4 + B3-B/C 全量纯单元回归 102 passed） |
 
-> 2026-12-02 边界备注：B3-A1/A2、A3 Verified Source Snapshot、A4 Canonical Parser IR 已验收；B3-B/B3-C 已实现并通过纯单元测试，等待审查与提交；B3-D PDF（License Gate）、B3-E Parsing Worker、B3-F Read API、B3-G Acceptance、M2 Chunking 尚未完成。未修改 `workbench` 开发库。
+> 2026-12-02 边界备注：B3-A1–A4 与 B3-B/C 已验收并提交（db3e0fc、d283a54、e75e7af）；TXT Parser 已可生成 CanonicalDocument，但 B3-E Parsing Runtime / Persistence / Data Readiness、B3-F Read API、B3-G Acceptance、M2 Chunking、PDF Parser（License Gate）与 Markdown Parser 尚未完成；尚未形成完整 RAG Ingestion → Chunking → Embedding → Retrieval Pipeline。未修改 `workbench` 开发库。
 
 维护规则：重要功能正式完成并验收后追加一行；普通代码修改、Bug Fix 和中间施工进度不追加。

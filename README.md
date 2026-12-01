@@ -41,7 +41,7 @@ RAG Lab 将 Dataset / Source 管理与后续解析、检索实验组织在同一
 Personal AI Workbench 正从 Personal Knowledge 的本地知识闭环，延伸到 RAG Foundation 与 Agent Engineering：
 
 - Personal Knowledge 已建立从 Capture、Digest 到 Card、Dossier、Page 与 Visual Artifact 的知识资产工作流。
-- RAG Lab 已具备 Dataset / Source 管理、Verified Source Snapshot、Canonical Parser IR 与 TXT Parser 基础，正在建设 Parsing Worker、Data Readiness、Chunking、Embedding、向量索引、Retrieval 与 Evaluation。
+- RAG Lab 已完成 B3-A1–A4 解析基础与 B3-B/C TXT Preflight / Parser；Parsing Worker、Data Readiness、Chunking、Embedding、向量索引、Retrieval 与 Evaluation 仍在后续阶段。
 - M05 Execution Runtime 为 RAG 实验与后续 Agent 工作流提供统一运行基础；Project Replay、Personal Arsenal 与 Agent Applications 是工作台后续持续演进的重要方向。
 
 详细架构、实施记录与阶段计划见 [RAG Lab Dataset / Source 实施记录](docs/implementation/rag-lab-b2-dataset-source-closeout.md) 与 [工程路线图](docs/roadmap/engineering-roadmap-v1.0.md)。
@@ -132,13 +132,24 @@ brew install postgresql@17
 RAG Lab 从 Dataset / Source 管理出发，逐步建设文档解析、Chunking、Embedding、向量索引、Retrieval 与 Evaluation，形成可观察、可实验、可评估的知识检索工程环境。
 
 - **Dataset / Source 管理**：导入 PDF/TXT，保存原始文件，计算 SHA256，支持同 Dataset 去重与上传补偿。
-- **B3 解析基础**：A1 Shared UoW、A2 Page / Block Schema 已交付；A3 Verified Source Snapshot、A4 Canonical Parser IR 已验收。
-- **Verified Source Snapshot**：单次读取、同字节 Hash/Size、实际读取上限；Parser 消费不可变快照。
-- **Canonical Parser IR**：A0 v1.0.1 对齐的 Document / Page / Block、Warning Registry 与 parse fingerprint。
-- **TXT Preflight / Parser**：严格 UTF-8、NUL / 空文本 / 类型校验、BOM 与 CRLF 规范化；Preflight 与已验证 SourceInput 强绑定，parser_config 仅接受白名单项；TXT 使用单个逻辑 Page 和空行分段 Block，不写物理 Page 表。
+- **B3 已完成**：
+  - **B3-A1 Shared UoW**：M03 共享事务接口与 SAVEPOINT 边界已交付。
+  - **B3-A2 Page / Block Schema**：`rag_document_pages`、Block → Page 关系与 `parse_run_id` 唯一性已交付。
+  - **B3-A3 Verified Source Snapshot**：单次读取、同字节 Hash/Size、实际读取上限；Parser 消费不可变快照。
+  - **B3-A4 Canonical Parser IR**：A0 v1.0.1 对齐的 Document / Page / Block、Warning Registry 与 parse fingerprint。
+  - **B3-B TXT Preflight / Quality Gate**：严格 UTF-8、NUL / 空文本 / 类型校验、BOM 与 CRLF 规范化；Preflight 与已验证 SourceInput 强绑定。
+  - **B3-C TXT Parser**：生成 CanonicalDocument；TXT 使用单个逻辑 Page 和空行分段 Block，不写物理 Page 表。
+  - **B3-B/C Contract Hardening**：Preflight / SourceInput 绑定，`parser_config` 仅接受白名单项。
+- **尚未开始 / 阻塞**：
+  - **B3-E**：ParsingFacade / M05 Worker / Persistence / Data Readiness
+  - **M2 Chunking Core**
+  - **PDF Parser**：PyMuPDF License Gate
+  - **Markdown Parser**：Not Implemented
 - **RAG 实验基础**：RAG Dossier、Execution Run/Step/Job/Worker、Runtime 事件与 Evidence State 已形成基础能力。
 - **统一执行运行时**：M05 提供 Run/Step/Job/Attempt/Event、Worker、Lease、Retry、Cancel 与 Recovery。
-- **后续演进**：Parsing Worker、Data Readiness、PDF Parser（License Gate）、Chunking、Embedding / Vector / Retrieval / Evaluation。
+- **后续演进**：B3-E Parsing Worker、Data Readiness、Chunking、Embedding / Vector / Retrieval / Evaluation。
+
+> 当前边界：TXT Parser 完成不代表 Chunking 完成；CanonicalDocument 可由 TXT Parser 生成，不代表正式 Parsing Runtime / Persistence 已打通；尚未形成完整的 RAG Ingestion → Chunking → Embedding → Retrieval Pipeline。
 
 ## 架构与模块边界
 
