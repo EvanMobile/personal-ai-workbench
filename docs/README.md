@@ -54,6 +54,10 @@ Owner 决策 / 已批准 ADR
 - [B1 Implementation Plan](implementation/rag-lab-m1-b-b1-implementation-plan.md)
 - [B1 Acceptance](implementation/rag-lab-m1-b-b1-acceptance.md)
 - [B2 Dataset / Source 正式验收记录](implementation/rag-lab-b2-dataset-source-closeout.md)
+- [B3 Parser Design](implementation/rag-lab-m1-b-b3-parser-design.md) — `REVISED DESIGN / PENDING ARCHITECTURE REVIEW`
+- [M2 Chunking Design](implementation/rag-lab-m2-chunking-design.md) — `PARTIAL IMPLEMENTATION`（Native Fixed + Character）；LangChain/Token/Persistence pending
+- [B3 → M2 Implementation Contract](implementation/rag-lab-b3-m2-implementation-contract.md) — `PENDING ARCHITECTURE REVIEW`
+- [ADR-0001: Chunking Providers, Length Units, PDF Page Model](decisions/0001-chunking-providers-tokenizer-and-pages.md) — `ACCEPTED；PARTIALLY IMPLEMENTED`
 - [M1-A FE Delivery](implementation/rag-lab-m1-a-fe-delivery.md)
 - [M1-A Round 3 API/Facade Plan](implementation/rag-lab-m1-a-round-3-api-facade-plan.md)
 - [M1-A i18n Audit](implementation/rag-lab-m1-a-r3.4.3-i18n-audit.md)
@@ -65,18 +69,16 @@ Owner 决策 / 已批准 ADR
 - [Langfuse 部署与使用说明](../infra/langfuse/README.md)
 - [Infrastructure Control v1](implementation/infrastructure-control-v1.md) — 全局状态、生命周期、Host Executor 与数据保护边界。
 
-## 7. 当前本地未跟踪的设计文件
+## 7. RAG 设计/决策文件
 
-以下文件当前存在于本地工作区，但**尚未纳入 Git**，仍待架构复核或 Owner 授权；不得把它们当作已实现事实：
+以下文件已纳入项目文档目录，仍按各自状态标记为设计/契约，不表示功能已实现；Git 提交状态以实际 Git 历史为准：
 
 ```text
-docs/implementation/rag-lab-m1-b-b3-parser-design.md
-docs/implementation/rag-lab-m2-chunking-design.md
-docs/implementation/rag-lab-b3-m2-implementation-contract.md
-docs/decisions/0001-chunking-providers-tokenizer-and-pages.md
+docs/decisions/0001-chunking-providers-tokenizer-and-pages.md   (ACCEPTED / PARTIALLY IMPLEMENTED)
+docs/implementation/rag-lab-m1-b-b3-parser-design.md            (PENDING ARCHITECTURE REVIEW)
+docs/implementation/rag-lab-m2-chunking-design.md               (PARTIAL IMPLEMENTATION)
+docs/implementation/rag-lab-b3-m2-implementation-contract.md    (PENDING ARCHITECTURE REVIEW)
 ```
-
-这些文件未纳入本次文档提交。后续若批准入库，应单独审查并更新本索引与 `PROJECT_CONTEXT.md`。
 
 ## 8. 使用与开发指南
 

@@ -19,7 +19,7 @@
 - **WARNING — B2 未关闭项：** Backup/Restore 未覆盖 `.data/rag-storage` 的 Source 文件；MD 尚未被 B2 接收；B3 Parser/Page/Worker/ParsingFacade/Verified Source Snapshot 未实现；PyMuPDF License 未决。
 - **CONFIRMED — Permission Policy：** 项目共享配置 `.claude/settings.json` 当前为 144 Allow / 179 Ask / 89 Deny；正式记录见 [Claude Code Permission Policy](docs/governance/claude-code-permission-policy.md)。P1 只读 `psql` 仍 Ask；P3/P4/P5 仍有复杂 Shell/跨目录/组合命令限制；`/permissions` UI 未验证。
 - **CURRENT — 下一阶段：** 先完成 B3-A 前置条件与契约（M03 Shared UoW、Page Schema、`parse_run_id` 唯一约束、Verified Source Snapshot）；需 Owner 明确授权，不得直接把 B2 核心验收转换为 B3/M2 开工。
-- **DOCS：** [docs/README.md](docs/README.md) 为统一文档索引。B3/M2/Contract/ADR 仍为本地未跟踪设计文件，待架构复核；不得当作已实现事实。
+- **DOCS：** [docs/README.md](docs/README.md) 为统一文档索引。B3/M2/Contract/ADR 已纳入项目文档目录，仍按设计/契约状态标记；实现状态以各文档标记为准，Git 提交状态以实际 Git 历史为准；不得当作已实现事实。
 
 ## 00. RAG Lab 当前状态（2026-11-30，历史段落）
 
@@ -41,7 +41,7 @@
 - **CONFIRMED — B2 核心已验收（2026-12-01）**：B2 Dataset / Source 核心 **PASS WITH WARNINGS**；M1-B 整体 **NOT READY**；B3 完整施工 **NOT READY**。正式记录见 [B2 Dataset / Source 正式验收记录](docs/implementation/rag-lab-b2-dataset-source-closeout.md)。不得把 B2 核心通过当成 M1-B 或 B3 通过。
 - **CONFIRMED — B0.2 Output Data Audit 已完成（2026-11-27）**：结论 **READY WITH CONSTRAINTS**；审计报告已生成。
 - **CONFIRMED — 数据库状态**：PostgreSQL 17 为当前数据库；`workbench` 已应用 Migration `8e66bec94618`；SQLite 不是当前方案；pgvector 是后续方向，当前尚未启用。
-- **CONFIRMED — 决策记录**：`docs/decisions/` 已有 ADR-0001（Chunking Provider / Length Unit / PDF Page），文件尚未提交。
+- **CONFIRMED — 决策记录**：`docs/decisions/` 已有 ADR-0001（Chunking Provider / Length Unit / PDF Page），已纳入项目文档目录；实现状态以 ADR 标记为准，Git 提交状态以实际 Git 历史为准。
 - **CONFIRMED — 当前测试状态**：完整后端测试 **269 passed**；当前后端测试收集为 269；不得再写 213 或 RAG-only 测试数。
 - **CURRENT — Worktree（2026-12-01，本轮文档提交后）**：0 tracked modified、6 untracked（2 个 `.serena` 文件 + 4 份 B3/M2/Contract/ADR 设计文件）、0 staged；具体以 `git status --short` 为准。
 - **NEXT — 当前施工顺序**：
@@ -55,7 +55,7 @@
 - **边界**：B2 核心 Closeout 已完成（PASS WITH WARNINGS）；M1-B 整体与 B3 仍 NOT READY；M05 端到端 Shared UoW 仍需 M03/M06 适配；B3 未验收前不开始 M2；设计完成不等于代码完成。
 - **CONFIRMED — Framework-first**：优先使用合适成熟框架，同时保留 Workbench Canonical Data Model；不得以 Provider/框架替换 Workbench 核心数据契约。
 - 详见 [B2 Dataset / Source 正式验收记录](docs/implementation/rag-lab-b2-dataset-source-closeout.md)、[文档索引](docs/README.md)、[Permission Policy](docs/governance/claude-code-permission-policy.md)、[M1-B/B1 Final Acceptance](docs/implementation/rag-lab-m1-b-b1-acceptance.md)、[Current Status Snapshot（历史）](docs/implementation/rag-lab-current-status-2026-11-30.md)。
-- B3 Parser Design、M2 Chunking Design、B3 → M2 Contract、ADR-0001 当前为本地未跟踪设计文件，待架构复核；不作为实现事实，也不在本次文档提交中。
+- B3 Parser Design、M2 Chunking Design、B3 → M2 Contract、ADR-0001 已纳入项目文档目录；仍为设计/契约，不作为实现事实。
 
 ### 文档权威关系
 
@@ -107,7 +107,7 @@
 - **CONFIRMED（2026-11-24，`99463fa`）**：右侧 ChatPanel 已增加独立 DingTalk 手动消息测试入口；FE 调用 FastAPI DingTalk Router / Service，通过服务端环境变量读取群机器人 Webhook，执行关键词校验并安全反馈成功或失败。Mock 测试 10 项通过；真实消息端到端结果由 Owner 确认已送达钉钉群。实现见 `apps/web/src/components/ChatPanel.tsx`、`services/api/app/api/v1/dingtalk/` 与 `services/api/app/modules/dingtalk/`；排查和验证依据见 [DingTalk TLS 案例](personal-arsenal/topics/dingtalk/docs/01-local-python-https-tls-diagnosis.md)。
 - **CONFIRMED（2026-11-24，`99463fa`）**：`scripts/workbench.sh` 在启动 API 子进程时设置 `SSL_CERT_FILE=/etc/ssl/cert.pem`。该设置仅作用于 API 子进程；API Python 已验证加载 128 个 CA，访问 DingTalk 公共 HTTPS 主机时证书链和主机名验证成功，TLS 验证保持开启。
 - **CONFIRMED（2026-11-24，`e48a63a`）**：Personal Arsenal 已在仓库根目录初始化，包含全局 README、Topic Catalog、Manifest 与统一资产文档规范；DingTalk Topic 已登记并收录完整中文 TLS 故障排查案例。工程文档保留 Markdown 原始资料，供研发人员直接阅读；不与 Personal Knowledge 的职责混同。
-- **CONFIRMED**：总体架构文档为 `docs/architecture/overview.md`；`docs/decisions/` 已有 ADR-0001，但仍为未提交文件。
+- **CONFIRMED**：总体架构文档为 `docs/architecture/overview.md`；`docs/decisions/` 的 ADR-0001 已纳入项目文档目录。
 
 ### 规划架构
 
@@ -212,7 +212,7 @@ Git 历史中可确认两个后端实现提交，均记录于 **2026-11-13（+08
 - **CONFIRMED — M05 Runtime Enhancement 已完成（源码级验收，提交 `536f2e4`）**：JCS Canonical JSON、legacy hash 兼容、transaction-aware Lease Guard、Atomic Multi-Job Creation、M05 Shared UoW 接口已实现；完整后端测试 **269 passed**；无新增 Migration。
 - **WARNING — M05 后续边界**：`idempotency_payload_hash` 仍承载 legacy 与 JCS 两种语义，跨 API 复用 key 必须 fail closed；M03/M06 端到端 Shared UoW 未完成。
 - **PENDING — 未开始**：真实外部 LLM Provider 调用；URL 抓取；Android；完整评测；Knowledge Page Generation / Visual Generation / MCP Adapter；RAG Lab B3/B4/B5 与 M2 实现。
-- **CONFIRMED — ADR**：`docs/decisions/0001-chunking-providers-tokenizer-and-pages.md` 已存在（untracked）；没有 LangGraph、Agent Runtime 或 FxTwitter Provider。
+- **CONFIRMED — ADR**：`docs/decisions/0001-chunking-providers-tokenizer-and-pages.md` 已存在并纳入项目文档目录；没有 LangGraph、Agent Runtime 或 FxTwitter Provider。
 
 ## 08. 当前施工位置（Current Working Position）
 
@@ -237,7 +237,7 @@ Git 历史中可确认两个后端实现提交，均记录于 **2026-11-13（+08
 3. **PENDING**：无法由提交时间验证两项后端动作是“昨天”发生的；Git 记录日期均为 2026-11-13。
 4. **PENDING**：Capture 已持久化 Raw Content 并对相同来源做 hash 去重；但 Ingestion Task 生成、后台重试、失败恢复与 URL 抓取后的处理仍未设计。
 5. **PENDING**：输入类型扩展、URL 规范化、Provider 选择、来源证据及错误契约待需求确认。未来实现 URL Fetch 时按风险核对目标地址、重定向、超时和响应大小；当前不引入额外安全架构或基础设施。
-6. **CURRENT**：`apps/web/` 已实现；`apps/android/` 仍为空；`docs/decisions/` 已有 ADR-0001（untracked），尚无正式提交的 ADR。
+6. **CURRENT**：`apps/web/` 已实现；`apps/android/` 仍为空；ADR-0001 已纳入项目文档目录。
 7. **PROPOSED**：FxTwitter 是候选实验接口，不代表其可用性、合规性或项目采纳已验证。
 8. **PENDING**：Page 追溯仅有 `model` / `renderer`，缺少 provider / processing_mode / is_mock / prompt_version；Visual Artifact 目前只支持 `knowledge_asset`，且渲染器是单一 Pillow 实现。这两项是下一阶段生成服务的前置缺口。
 
@@ -365,7 +365,7 @@ Git 历史中可确认两个后端实现提交，均记录于 **2026-11-13（+08
 | **CF-2** | ~~SQLite：本文件 §05/§09 为 PENDING；实施准备默认采用标准库 `sqlite3` 方案~~ | **已解决（2026-11-19）**：Owner 决定采用 PostgreSQL；本文件 §05/§09/§10 与实施准备已同步，SQLite 不再作为当前方案 | — |
 | **CF-3** | Provider：实施准备曾称 Owner 已明确允许 OpenAI，仓库内无独立授权记录；初始模型 `gpt-6.2-sol` 未经仓库证据验证 | 未决；实施准备 v0.3 保持“待核实”，但授权本身仍未确认 | 保持待确认；不得把转述当作已核实授权 |
 | **CF-4** | 术语 `M0.2` / `M02` 在路线图与对象生命周期文档中混用，仓库无其定义 | 未决 | 先确认指代，再统一写法；不得自行补定义 |
-| **CF-5** | Frozen Scope 交付标准要求 ADR；`docs/decisions/` 曾为空 | ADR-0001 已创建但尚未提交；正式编号/审批/入库仍需完成 | 不得以其他文档替代 ADR 交付标准 |
+| **CF-5** | Frozen Scope 交付标准要求 ADR；`docs/decisions/` 曾为空 | ADR-0001 已创建并纳入项目文档目录；正式审批/入库记录仍需完善 | 不得以其他文档替代 ADR 交付标准 |
 
 ### 15.5 当前门禁（CONFIRMED）
 
