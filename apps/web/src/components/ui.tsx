@@ -13,7 +13,7 @@ export function Tag({
   title,
 }: {
   children: ReactNode
-  tone?: 'default' | 'accent' | 'success' | 'danger' | 'muted'
+  tone?: 'default' | 'accent' | 'info' | 'success' | 'warning' | 'danger' | 'muted'
   title?: string
 }) {
   return (
