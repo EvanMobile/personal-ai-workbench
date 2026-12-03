@@ -39,6 +39,7 @@ Owner 决策 / 已批准 ADR
 - [总体架构](architecture/overview.md)
 - [七模块职责与依赖](architecture/module-responsibilities-and-dependencies.md)
 - [Personal Knowledge 对象生命周期](architecture/personal-knowledge-object-lifecycle.md)
+- [FE Design System / Infrastructure 阶段存档](archive/fe-design-system-infrastructure-v1.md) — Implemented / Verified（Build + FE checks + visual spot check）/ Commit pending
 
 ## 5. 路线图
 
@@ -103,3 +104,7 @@ docs/implementation/rag-lab-b3-m2-implementation-contract.md    (PENDING ARCHITE
 3. 设计、计划、提案必须明确状态；不得写成已实现。
 4. 历史记录保留日期与原始结论，不静默改写。
 5. 正式文档进入 Git；`reports/` 与 `backups/` 保持本地忽略。
+
+## 11. Personal Knowledge
+
+- [Schema Foundation 实施记录](implementation/personal-knowledge-schema-foundation.md) — `IMPLEMENTED (CODE) / MIGRATION PREPARED — NOT APPLIED / DB VERIFICATION PENDING`；目标库尚未升级，DB tests 未执行。

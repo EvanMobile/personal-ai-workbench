@@ -71,6 +71,7 @@ def generate_for_asset(
         artifact = Artifact(
             target_type="knowledge_asset",
             target_id=asset.id,
+            asset_id=asset.id,
             purpose=purpose,
             status="pending",
             config={"renderer": "knowledge-card-v1", "width": 1200, "height": 1600},
@@ -135,9 +136,9 @@ def get_artifact(session: Session, artifact_id: str) -> Artifact:
 
 def regenerate(session: Session, artifact_id: str) -> Artifact:
     artifact = get_artifact(session, artifact_id)
-    if artifact.target_type != "knowledge_asset":
-        raise ArtifactError("当前仅支持 knowledge_asset 目标")
-    asset = session.get(KnowledgeAsset, artifact.target_id)
+    if artifact.asset_id is None:
+        raise ArtifactError("当前仅支持 Card Artifact 重生成")
+    asset = session.get(KnowledgeAsset, artifact.asset_id)
     if asset is None:
         raise ArtifactError("来源对象已不存在")
     return generate_for_asset(session, asset, force=True, purpose=artifact.purpose)
@@ -148,8 +149,8 @@ def validate(session: Session, artifact_id: str) -> dict[str, Any]:
     exists = bool(artifact.file_path and Path(artifact.file_path).exists())
     expected = None
     asset = None
-    if artifact.target_type == "knowledge_asset":
-        asset = session.get(KnowledgeAsset, artifact.target_id)
+    if artifact.asset_id is not None:
+        asset = session.get(KnowledgeAsset, artifact.asset_id)
         if asset is not None:
             expected = source_hash(asset)
     return {
@@ -168,6 +169,8 @@ def artifact_payload(artifact: Artifact) -> dict[str, Any]:
         "id": artifact.id,
         "target_type": artifact.target_type,
         "target_id": artifact.target_id,
+        "asset_id": artifact.asset_id,
+        "page_id": artifact.page_id,
         "purpose": artifact.purpose,
         "status": artifact.status,
         "provider": artifact.provider or "unknown",

@@ -7,7 +7,7 @@ import {
 } from 'react'
 import { api, errorMessage } from '../api'
 import { ArtifactImage } from '../components/ArtifactImage'
-import { Icon } from '../components/Icon'
+import { Icon, type IconName } from '../components/Icon'
 import { Modal } from '../components/Modal'
 import { useToast } from '../components/Toast'
 import {
@@ -23,6 +23,7 @@ import type {
   Asset,
   DossierAssetResponse,
   DossierDetailData,
+  OpenPageSession,
   OpenView,
 } from '../types'
 import { cx, shortId, sortAssetsNewest } from '../utils'
@@ -91,12 +92,14 @@ export function DossierDetailView({
   onEnterImmersive,
   onExitImmersive,
   openView,
+  openPageWorkSession,
 }: {
   dossierId: string
   immersive: boolean
   onEnterImmersive: () => void
   onExitImmersive: () => void
   openView: OpenView
+  openPageWorkSession: OpenPageSession
 }) {
   const { notify } = useToast()
   const { t } = useI18n()
@@ -206,7 +209,7 @@ export function DossierDetailView({
     try {
       const created = await api.createPage(data.dossier.id)
       notify(t('dossier.toastPageCreated'), 'success')
-      openView('page', { id: created.page.id }, created.page.title)
+      openPageWorkSession(created.page.id, data.dossier.id, created.page.title)
     } catch (caught) {
       setActionError(errorMessage(caught))
       notify(errorMessage(caught), 'danger')
@@ -250,6 +253,21 @@ export function DossierDetailView({
   if (!data) return null
 
   const dossier = data.dossier
+  const resources = data.resources ?? []
+  const hasPageResource = resources.some(
+    (resource) => resource.resource_kind === 'page',
+  )
+  const resourceLabel = (kind: string): string => {
+    if (kind === 'card') return t('dossier.resourceCard')
+    if (kind === 'page') return t('dossier.resourcePage')
+    if (kind === 'raw_content') return t('dossier.resourceRaw')
+    if (kind === 'artifact') return t('dossier.resourceArtifact')
+    return kind
+  }
+  const resourceIcon = (kind: string): IconName =>
+    kind === 'page' ? 'page' : kind === 'artifact' ? 'image' : 'file'
+  const shortResourceTitle = (resourceId: string, title: string | null) =>
+    title || resourceId.slice(0, 8)
 
   return (
     <div className={cx('dossier-view', immersive && 'dossier-view-immersive')}>
@@ -284,11 +302,70 @@ export function DossierDetailView({
               <span className="canvas-stat-divider">/</span>
               {String(data.edges.length).padStart(2, '0')} {t('dossier.edges')}
             </span>
-            {dossier.page_id && (
+            {resources.map((resource) => {
+              const label = resourceLabel(resource.resource_kind)
+              const title = shortResourceTitle(
+                resource.resource_id,
+                resource.title,
+              )
+              if (resource.resource_kind === 'page') {
+                return (
+                  <button
+                    type="button"
+                    className="canvas-inline-link"
+                    key={resource.id}
+                    onClick={() =>
+                      openPageWorkSession(
+                        resource.resource_id,
+                        dossier.id,
+                        resource.title || t('tabs.page'),
+                      )
+                    }
+                  >
+                    <Icon name="page" size={11} /> {title}
+                  </button>
+                )
+              }
+              if (resource.resource_kind === 'card') {
+                return (
+                  <button
+                    type="button"
+                    className="canvas-inline-link"
+                    key={resource.id}
+                    onClick={() =>
+                      openView(
+                        'card',
+                        { id: resource.resource_id },
+                        resource.title || t('tabs.card'),
+                      )
+                    }
+                  >
+                    <Icon name="layers" size={11} /> {title}
+                  </button>
+                )
+              }
+              return (
+                <span
+                  className="canvas-inline-link"
+                  key={resource.id}
+                  title={resource.status || t('common.na')}
+                >
+                  <Icon name={resourceIcon(resource.resource_kind)} size={11} />{' '}
+                  {label}: {title} · {resource.status || t('common.na')}
+                </span>
+              )
+            })}
+            {!hasPageResource && dossier.page_id && (
               <button
                 type="button"
                 className="canvas-inline-link"
-                onClick={() => openView('page', { id: dossier.page_id as string }, t('tabs.page'))}
+                onClick={() =>
+                  openPageWorkSession(
+                    dossier.page_id as string,
+                    dossier.id,
+                    t('tabs.page'),
+                  )
+                }
               >
                 <Icon name="page" size={11} /> {t('dossier.hasPage')}
               </button>

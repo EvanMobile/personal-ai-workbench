@@ -41,10 +41,21 @@ RAG Lab 将 Dataset / Source 管理与后续解析、检索实验组织在同一
 Personal AI Workbench 正从 Personal Knowledge 的本地知识闭环，延伸到 RAG Foundation 与 Agent Engineering：
 
 - Personal Knowledge 已建立从 Capture、Digest 到 Card、Dossier、Page 与 Visual Artifact 的知识资产工作流。
+- Personal Knowledge Schema Foundation 的 ORM、Schema Migration 文件与 Page-centric WorkSession / Page 编辑代码已实现；Page 可无 Dossier 创建，Dossier 资源列表识别 Card/Page/RawContent/Artifact。`workbench` 尚未应用 `b3a2d7c41e09` 与 sf01–sf04，DB 验证待 Owner 授权；ProcessingResult 生产接线 Deferred（无真实 Page content Handler）。详见 [实施记录](docs/implementation/personal-knowledge-schema-foundation.md)。
 - RAG Lab 已完成 B3-A1–A4 解析基础、B3-B/C TXT Preflight / Parser 与 M2 Core Phase 1 Native Fixed 纯 Chunking；Parsing Worker、Persistence、真实 Token / LangChain Chunking、Embedding、向量索引、Retrieval 与 Evaluation 仍在后续阶段。
 - M05 Execution Runtime 为 RAG 实验与后续 Agent 工作流提供统一运行基础；Project Replay、Personal Arsenal 与 Agent Applications 是工作台后续持续演进的重要方向。
 
 详细架构、实施记录与阶段计划见 [RAG Lab Dataset / Source 实施记录](docs/implementation/rag-lab-b2-dataset-source-closeout.md) 与 [工程路线图](docs/roadmap/engineering-roadmap-v1.0.md)。
+
+## Web Application & Design System
+
+- React + TypeScript + Vite 三栏工作台；Application Shell 使用 FLEXOKI Base Primitive 派生的 Semantic Tokens、legacy aliases 与 Dark / Light Theme。Light Theme 仍为 provisional 色板。
+- 图标统一经 `apps/web/src/components/Icon.tsx` 输出（`lucide-react`），页面不直接引入图标库。
+- Infrastructure 区域区分两类页面：
+  - **Registry**：静态能力目录，状态为工程记录（evaluate / planned / in-progress / adopted / rejected），不调用运维 API。
+  - **Local Infrastructure Ops**：复用真实 `GET /api/v1/infrastructure/status` 与 Start / Stop / Restart API，展示真实 Colima / Docker / Compose / Langfuse 状态；操作需确认，不自动启动。
+- 760px 下 Chat 作为 Overlay Drawer；940px 下隐藏 Context Panel；响应式与状态色已通过构建/规则检查与本地视觉抽查。
+- 当前限制：Light 色板未最终验收；FE 工作区仍包含未提交变更，实际提交状态以 Git 历史为准。阶段存档见 [FE Design System / Infrastructure](docs/archive/fe-design-system-infrastructure-v1.md)。
 
 ## Observability
 

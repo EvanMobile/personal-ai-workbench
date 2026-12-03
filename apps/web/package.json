@@ -13,6 +13,7 @@
     "check:rag-polling": "node --experimental-strip-types --test scripts/check-rag-polling.mjs"
   },
   "dependencies": {
+    "lucide-react": "1.85.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"
   },

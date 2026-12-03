@@ -1,7 +1,6 @@
 import {
   useCallback,
   useEffect,
-  useRef,
   useState,
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -11,15 +10,37 @@ import {
 import { api } from './api'
 import { ChatPanel } from './components/ChatPanel'
 import { ContextTree } from './components/ContextTree'
-import { InfrastructureStatusProvider } from './contexts/InfrastructureContext'
 import { Icon } from './components/Icon'
 import { LanguageSwitcher } from './components/LanguageSwitcher'
+import { Modal } from './components/Modal'
 import { TabStrip } from './components/TabStrip'
+import { ThemeSwitcher } from './components/ThemeSwitcher'
 import { useToast } from './components/Toast'
 import { useI18n } from './i18n'
 import type { MessageKey } from './i18n/messages'
-import type { OpenView, ViewKind, ViewParams, WorkspaceTab } from './types'
+import { infrastructureDetailTitleKey } from './infrastructure/registry'
+import type {
+  OpenPageSession,
+  OpenView,
+  ViewKind,
+  ViewParams,
+  ViewState,
+  WorkSession,
+  WorkspaceSnapshot,
+} from './types'
 import { clamp, cx } from './utils'
+import { getPageDraft } from './pageDrafts'
+import {
+  HOME_VIEW,
+  LEGACY_ACTIVE_STORAGE_KEY,
+  LEGACY_TABS_STORAGE_KEY,
+  LEGACY_V2_WORKSPACE_KEY,
+  WORKSPACE_STORAGE_KEY,
+  decideWorkSessionClose,
+  migrateLegacyWorkspace,
+  readWorkspaceSnapshot,
+  workSessionView,
+} from './workSessions'
 import { CardDetailView } from './views/CardDetailView'
 import { CardsView } from './views/CardsView'
 import { CaptureView } from './views/CaptureView'
@@ -27,7 +48,9 @@ import { DossierDetailView } from './views/DossierDetailView'
 import { DossiersView } from './views/DossiersView'
 import { DraftView } from './views/DraftView'
 import { HomeView } from './views/HomeView'
+import { InfrastructureDetailView } from './views/InfrastructureDetailView'
 import { InfrastructureView } from './views/InfrastructureView'
+import { LocalInfrastructureView } from './views/LocalInfrastructureView'
 import { PageReaderView } from './views/PageReaderView'
 import { PagesView } from './views/PagesView'
 import { PlaceholderView } from './views/PlaceholderView'
@@ -37,16 +60,7 @@ import { RagDossiersView } from './views/rag/RagDossiersView'
 import { RagDossierView } from './views/rag/RagDossierView'
 import { RagRunView } from './views/rag/RagRunView'
 
-const TAB_STORAGE_KEY = 'paw.workspace.tabs.v1'
 const LAYOUT_STORAGE_KEY = 'paw.workspace.layout.v1'
-const ACTIVE_STORAGE_KEY = 'paw.workspace.active.v1'
-
-const HOME_TAB: WorkspaceTab = {
-  id: 'home',
-  kind: 'home',
-  title: '',
-  closable: false,
-}
 
 type ApiStatus = 'checking' | 'online' | 'offline'
 
@@ -61,39 +75,6 @@ const DEFAULT_LAYOUT: LayoutState = {
   rightWidth: 360,
   rightCollapsed: false,
 }
-
-const VIEW_KINDS = new Set<ViewKind>([
-  'home',
-  'capture',
-  'cards',
-  'card',
-  'dossiers',
-  'dossier',
-  'pages',
-  'page',
-  'draft',
-  'rag-datasets',
-  'rag-dataset',
-  'rag-dossiers',
-  'rag-dossier',
-  'rag-run',
-  'project-replay',
-  'arsenal',
-  'infrastructure',
-])
-
-const SINGLETON_VIEWS = new Set<ViewKind>([
-  'home',
-  'capture',
-  'cards',
-  'dossiers',
-  'pages',
-  'rag-datasets',
-  'rag-dossiers',
-  'project-replay',
-  'arsenal',
-  'infrastructure',
-])
 
 function defaultTitle(
   kind: ViewKind,
@@ -136,14 +117,13 @@ function defaultTitle(
       return t('tabs.arsenal')
     case 'infrastructure':
       return t('tabs.infrastructure')
+    case 'infrastructure-detail':
+      return t(infrastructureDetailTitleKey(params?.id))
+    case 'local-infrastructure':
+      return t('tabs.localInfrastructure')
     default:
       return t('tabs.untitled')
   }
-}
-
-function viewTabId(kind: ViewKind, params?: ViewParams): string {
-  if (SINGLETON_VIEWS.has(kind)) return kind
-  return params?.id ? `${kind}:${params.id}` : `${kind}:unknown`
 }
 
 interface RouteState {
@@ -186,8 +166,16 @@ function routeFromLocation(): RouteState | null {
         return { kind: 'arsenal' }
       case 'infrastructure':
         return { kind: 'infrastructure' }
+      case 'local-infrastructure':
+        return { kind: 'local-infrastructure' }
       default:
         return null
+    }
+  }
+  if (parts.length === 2 && parts[0] === 'infrastructure') {
+    return {
+      kind: 'infrastructure-detail',
+      params: { id: decodeRouteId(parts[1]) },
     }
   }
   if (parts.length === 2) {
@@ -212,9 +200,9 @@ function routeFromLocation(): RouteState | null {
   return null
 }
 
-function pathForTab(kind: ViewKind, params?: ViewParams): string {
-  const id = params?.id ? encodeURIComponent(params.id) : ''
-  switch (kind) {
+function pathForView(view: ViewState): string {
+  const id = view.params?.id ? encodeURIComponent(view.params.id) : ''
+  switch (view.kind) {
     case 'home':
       return '/'
     case 'capture':
@@ -249,28 +237,21 @@ function pathForTab(kind: ViewKind, params?: ViewParams): string {
       return '/arsenal'
     case 'infrastructure':
       return '/infrastructure'
+    case 'infrastructure-detail':
+      return id ? `/infrastructure/${id}` : '/infrastructure'
+    case 'local-infrastructure':
+      return '/local-infrastructure'
     default:
       return '/'
   }
 }
 
-function tabForRoute(
-  route: RouteState,
-  title: string | undefined,
-  t: (key: MessageKey) => string,
-): WorkspaceTab {
+function routeToView(route: RouteState, title: string | undefined): ViewState {
   return {
-    id: viewTabId(route.kind, route.params),
     kind: route.kind,
-    title: title?.trim() || defaultTitle(route.kind, route.params, t),
     params: route.params,
-    closable: route.kind !== 'home',
+    ...(title?.trim() ? { title: title.trim() } : {}),
   }
-}
-
-function ensureTab(tabs: WorkspaceTab[], incoming: WorkspaceTab): WorkspaceTab[] {
-  if (tabs.some((tab) => tab.id === incoming.id)) return tabs
-  return [...tabs, incoming]
 }
 
 function readHistoryTitle(): string | undefined {
@@ -279,12 +260,15 @@ function readHistoryTitle(): string | undefined {
 }
 
 function writeHistory(
-  tab: WorkspaceTab,
+  view: ViewState,
   title: string | undefined,
   replace: boolean,
 ): void {
-  const path = pathForTab(tab.kind, tab.params)
-  const state: PawHistoryState = { paw: true, title: title?.trim() || tab.title }
+  const path = pathForView(view)
+  const state: PawHistoryState = {
+    paw: true,
+    title: title?.trim() || view.title,
+  }
   if (replace) {
     window.history.replaceState(state, '', `#${path}`)
   } else {
@@ -309,135 +293,120 @@ function writeJson(key: string, value: unknown) {
   }
 }
 
-function readWorkspace(): { tabs: WorkspaceTab[]; activeId: string } {
-  const stored = readJson<WorkspaceTab[]>(TAB_STORAGE_KEY)
-  if (!Array.isArray(stored) || stored.length === 0) {
-    return { tabs: [HOME_TAB], activeId: HOME_TAB.id }
+function readWorkspace(): WorkspaceSnapshot {
+  const stored = readWorkspaceSnapshot(readJson<unknown>(WORKSPACE_STORAGE_KEY))
+  if (stored) return stored
+  const legacyV2 = readWorkspaceSnapshot(
+    readJson<unknown>(LEGACY_V2_WORKSPACE_KEY),
+  )
+  if (legacyV2) return legacyV2
+
+  const legacyTabs = readJson<unknown>(LEGACY_TABS_STORAGE_KEY)
+  let legacyActive: string | null = null
+  try {
+    legacyActive = localStorage.getItem(LEGACY_ACTIVE_STORAGE_KEY)
+  } catch {
+    legacyActive = null
   }
+  return migrateLegacyWorkspace(legacyTabs, legacyActive)
+}
 
-  const seen = new Set<string>()
-  const tabs = stored.filter((tab): tab is WorkspaceTab => {
-    if (
-      !tab ||
-      typeof tab.id !== 'string' ||
-      typeof tab.title !== 'string' ||
-      !VIEW_KINDS.has(tab.kind) ||
-      seen.has(tab.id)
-    ) {
-      return false
-    }
-    seen.add(tab.id)
-    return true
-  })
-
-  if (!tabs.some((tab) => tab.id === HOME_TAB.id)) {
-    tabs.unshift(HOME_TAB)
-  }
-  if (tabs.length === 0) tabs.push(HOME_TAB)
-  tabs[0] = { ...tabs[0], closable: tabs[0].id === HOME_TAB.id ? false : tabs[0].closable }
-
-  const storedActive = (() => {
-    try {
-      return localStorage.getItem(ACTIVE_STORAGE_KEY)
-    } catch {
-      return null
-    }
-  })()
-
-  const activeId = tabs.some((tab) => tab.id === storedActive)
-    ? (storedActive as string)
-    : tabs[0].id
-
-  return { tabs, activeId }
+function isNarrowLayout(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    window.matchMedia('(max-width: 760px)').matches
+  )
 }
 
 function readLayout(): LayoutState {
   const stored = readJson<Partial<LayoutState>>(LAYOUT_STORAGE_KEY)
-  if (!stored) return DEFAULT_LAYOUT
+  const narrow = isNarrowLayout()
+  if (!stored) {
+    return { ...DEFAULT_LAYOUT, rightCollapsed: narrow }
+  }
   return {
     leftWidth: clamp(Number(stored.leftWidth) || DEFAULT_LAYOUT.leftWidth, 228, 380),
     rightWidth: clamp(Number(stored.rightWidth) || DEFAULT_LAYOUT.rightWidth, 312, 500),
-    rightCollapsed: Boolean(stored.rightCollapsed),
+    // At narrow widths the Chat is a drawer, not a fixed column. Start closed
+    // so the main workspace gets the full available width.
+    rightCollapsed: narrow ? true : Boolean(stored.rightCollapsed),
   }
 }
 
 export default function App() {
   const { notify } = useToast()
   const { locale, t } = useI18n()
-  const [boot] = useState(() => {
+  const [boot] = useState<WorkspaceSnapshot>(() => {
     const workspace = readWorkspace()
     const route = routeFromLocation()
     if (!route) return workspace
-    const tab = tabForRoute(route, readHistoryTitle(), t)
-    return { tabs: ensureTab(workspace.tabs, tab), activeId: tab.id }
+    return {
+      ...workspace,
+      fixedView: routeToView(route, readHistoryTitle()),
+      activeWorkSessionId: null,
+    }
   })
   const [layout, setLayout] = useState<LayoutState>(readLayout)
-  const [tabs, setTabs] = useState<WorkspaceTab[]>(boot.tabs)
-  const [activeId, setActiveId] = useState(boot.activeId)
+  const [fixedView, setFixedView] = useState<ViewState>(boot.fixedView)
+  const [workSessions, setWorkSessions] = useState<WorkSession[]>(
+    boot.workSessions,
+  )
+  const [activeWorkSessionId, setActiveWorkSessionId] = useState<string | null>(
+    boot.activeWorkSessionId,
+  )
   const [immersive, setImmersive] = useState(false)
   const [apiStatus, setApiStatus] = useState<ApiStatus>('checking')
-  const activeTab = tabs.find((tab) => tab.id === activeId) ?? tabs[0] ?? HOME_TAB
+  const [pendingClose, setPendingClose] = useState<WorkSession | null>(null)
+  const activeWorkSession =
+    workSessions.find((session) => session.id === activeWorkSessionId) ?? null
+  const activeViewState = activeWorkSession
+    ? workSessionView(activeWorkSession)
+    : fixedView
 
   useEffect(() => {
-    writeJson(TAB_STORAGE_KEY, tabs)
-    writeJson(ACTIVE_STORAGE_KEY, activeId)
-  }, [tabs, activeId])
+    const snapshot: WorkspaceSnapshot = {
+      version: 3,
+      fixedView,
+      workSessions,
+      activeWorkSessionId,
+    }
+    writeJson(WORKSPACE_STORAGE_KEY, snapshot)
+  }, [fixedView, workSessions, activeWorkSessionId])
 
   useEffect(() => {
     writeJson(LAYOUT_STORAGE_KEY, layout)
   }, [layout])
 
-  const tabTitle = (tab: WorkspaceTab): string => {
-    switch (tab.kind) {
-      case 'home':
-        return t('tabs.workbench')
-      case 'capture':
-        return t('tabs.capture')
-      case 'cards':
-        return t('tabs.cards')
-      case 'dossiers':
-        return t('tabs.dossiers')
-      case 'pages':
-        return t('tabs.pages')
-      case 'draft':
-        return t('tabs.draft')
-      case 'rag-datasets':
-        return t('tabs.ragDatasets')
-      case 'rag-dataset':
-        return tab.title || t('tabs.ragDataset')
-      case 'rag-dossiers':
-        return t('tabs.ragDossiers')
-      case 'rag-dossier':
-        return tab.title || t('tabs.ragDossier')
-      case 'rag-run':
-        return t('tabs.ragRun')
-      case 'project-replay':
-        return t('tabs.projectReplay')
-      case 'arsenal':
-        return t('tabs.arsenal')
-      case 'infrastructure':
-        return t('tabs.infrastructure')
-      case 'card':
-        return tab.title || t('tabs.card')
-      case 'dossier':
-        return tab.title || t('tabs.dossier')
-      case 'page':
-        return tab.title || t('tabs.page')
-      default:
-        return tab.title || t('tabs.untitled')
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 760px)')
+    const handleChange = () => {
+      if (media.matches) {
+        // Entering the narrow layout collapses the Chat drawer. Opening it is
+        // still an explicit user action via the Chrome toggle.
+        setLayout((previous) =>
+          previous.rightCollapsed
+            ? previous
+            : { ...previous, rightCollapsed: true },
+        )
+      }
     }
-  }
-  const displayTabs = tabs.map((tab) => ({ ...tab, title: tabTitle(tab) }))
+    handleChange()
+    media.addEventListener('change', handleChange)
+    return () => media.removeEventListener('change', handleChange)
+  }, [])
+
+  const viewTitle = (view: ViewState): string =>
+    view.title?.trim() || defaultTitle(view.kind, view.params, t)
 
   useEffect(() => {
-    document.title = activeTab ? `${tabTitle(activeTab)} · Personal AI Workbench` : 'Personal AI Workbench'
-    // tabTitle is derived from the active tab and current locale.
+    document.title = `${viewTitle(activeViewState)} · Personal AI Workbench`
+    // viewTitle is derived from activeViewState and the current locale.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, locale])
+  }, [activeViewState, locale])
 
   useEffect(() => {
     // Normalize the initial URL without creating an extra history entry.
-    writeHistory(activeTab, tabTitle(activeTab), true)
+    writeHistory(activeViewState, viewTitle(activeViewState), true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -459,110 +428,116 @@ export default function App() {
   }, [checkApi])
 
   const openView = useCallback<OpenView>((kind, params, title) => {
-    const id = viewTabId(kind, params)
     const resolvedTitle = title?.trim() || defaultTitle(kind, params, t)
-    setTabs((previous) => {
-      const existing = previous.find((tab) => tab.id === id)
-      if (existing) {
-        if (existing.title === resolvedTitle && existing.params?.id === params?.id) return previous
-        return previous.map((tab) =>
-          tab.id === id
-            ? {
-                ...tab,
-                ...(title ? { title: resolvedTitle } : {}),
-                ...(params ? { params: { ...tab.params, ...params } } : {}),
-              }
-            : tab,
-        )
-      }
-      return [
-        ...previous,
-        {
-          id,
-          kind,
-          title: resolvedTitle,
-          params,
-          closable: kind !== 'home',
-        },
-      ]
-    })
-    setActiveId(id)
+    const nextView: ViewState = { kind, params, title: resolvedTitle }
+    setFixedView(nextView)
+    setActiveWorkSessionId(null)
     setImmersive(false)
-    const nextTab: WorkspaceTab = {
-      id,
-      kind,
-      title: resolvedTitle,
-      params,
-      closable: kind !== 'home',
-    }
-    writeHistory(nextTab, resolvedTitle, window.location.hash === `#${pathForTab(kind, params)}`)
+    writeHistory(
+      nextView,
+      resolvedTitle,
+      window.location.hash === `#${pathForView(nextView)}`,
+    )
   }, [t])
 
-  const closeTab = useCallback(
+  const selectWorkSession = useCallback(
     (id: string) => {
-      const tab = tabs.find((item) => item.id === id)
-      if (!tab || !tab.closable) return
-      let remaining = tabs.filter((item) => item.id !== id)
-      if (remaining.length === 0) remaining = [HOME_TAB]
-
-      let nextActiveId = activeId
-      if (activeId === id) {
-        if (tab.kind === 'page') {
-          const pagesTab = remaining.find((item) => item.kind === 'pages')
-          if (pagesTab) {
-            nextActiveId = pagesTab.id
-          } else {
-            const newPagesTab: WorkspaceTab = {
-              id: 'pages',
-              kind: 'pages',
-              title: t('tabs.pages'),
-              closable: true,
-            }
-            remaining = [...remaining, newPagesTab]
-            nextActiveId = newPagesTab.id
-          }
-        } else {
-          const index = tabs.findIndex((item) => item.id === id)
-          const fallback = remaining[Math.max(0, index - 1)] ?? remaining[0]
-          nextActiveId = fallback.id
-        }
-        setActiveId(nextActiveId)
-      }
-
-      setTabs(remaining)
+      const session = workSessions.find((item) => item.id === id)
+      if (!session) return
+      setActiveWorkSessionId(id)
       setImmersive(false)
-      if (nextActiveId !== activeId) {
-        const nextTab = remaining.find((item) => item.id === nextActiveId) ?? remaining[0] ?? HOME_TAB
-        writeHistory(nextTab, tabTitle(nextTab), true)
-      }
+      writeHistory(workSessionView(session), session.title, true)
     },
-    [activeId, tabs, t],
+    [workSessions],
   )
 
-  const selectTab = useCallback(
+  const removeWorkSession = useCallback(
     (id: string) => {
-      const tab = tabs.find((item) => item.id === id)
-      if (!tab) return
-      setActiveId(id)
+      const remaining = workSessions.filter((item) => item.id !== id)
+      setWorkSessions(remaining)
       setImmersive(false)
-      writeHistory(tab, tabTitle(tab), true)
+      if (activeWorkSessionId === id) {
+        setActiveWorkSessionId(null)
+        writeHistory(fixedView, viewTitle(fixedView), true)
+      }
     },
-    [tabs, t],
+    [activeWorkSessionId, fixedView, t, workSessions],
+  )
+
+  const closeWorkSession = useCallback(
+    (id: string) => {
+      const session = workSessions.find((item) => item.id === id)
+      if (!session) return
+      const decision = decideWorkSessionClose(session)
+      if (decision.status === 'confirm') {
+        setPendingClose(session)
+        return
+      }
+      if (decision.status === 'blocked') {
+        notify(t(decision.reasonKey), 'danger')
+        return
+      }
+      removeWorkSession(id)
+    },
+    [notify, removeWorkSession, t, workSessions],
+  )
+
+  const resolvePendingClose = useCallback(
+    async (action: 'save_and_close' | 'discard_and_close' | 'cancel') => {
+      const session = pendingClose
+      if (!session) return
+      if (action === 'cancel') {
+        setPendingClose(null)
+        return
+      }
+      const draft = getPageDraft(session.pageId)
+      if (action === 'save_and_close' && draft) {
+        const saved = await draft.save()
+        if (!saved) {
+          notify(t('page.saveFailed'), 'danger')
+          return
+        }
+      }
+      if (action === 'discard_and_close') draft?.discard()
+      setPendingClose(null)
+      removeWorkSession(session.id)
+    },
+    [notify, pendingClose, removeWorkSession, t],
+  )
+
+  const openPageWorkSession = useCallback<OpenPageSession>(
+    (pageId, sourceDossierId, title) => {
+      const existing = workSessions.find((item) => item.pageId === pageId)
+      if (existing) {
+        setActiveWorkSessionId(existing.id)
+        setImmersive(false)
+        writeHistory(workSessionView(existing), existing.title, true)
+        return
+      }
+      const session: WorkSession = {
+        id: `page:${pageId}`,
+        kind: 'page',
+        pageId,
+        title: title?.trim() || t('tabs.page'),
+        ...(sourceDossierId ? { sourceDossierId } : {}),
+      }
+      setWorkSessions((previous) => [...previous, session])
+      setActiveWorkSessionId(session.id)
+      setImmersive(false)
+      writeHistory(workSessionView(session), session.title, false)
+    },
+    [t, workSessions],
   )
 
   const restoreFromLocation = useCallback(() => {
     const route = routeFromLocation()
-    if (!route) {
-      setTabs((previous) => ensureTab(previous, HOME_TAB))
-      setActiveId(HOME_TAB.id)
-      setImmersive(false)
-      writeHistory(HOME_TAB, t('tabs.workbench'), true)
-      return
-    }
-    const tab = tabForRoute(route, readHistoryTitle(), t)
-    setTabs((previous) => ensureTab(previous, tab))
-    setActiveId(tab.id)
+    const nextView = route
+      ? routeToView(route, readHistoryTitle())
+      : HOME_VIEW
+    setFixedView(nextView)
+    setActiveWorkSessionId(null)
     setImmersive(false)
+    writeHistory(nextView, viewTitle(nextView), true)
   }, [t])
 
   useEffect(() => {
@@ -660,28 +635,18 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKey)
   }, [immersive, openView])
 
-  const showToastForRestore = useRef(false)
-  useEffect(() => {
-    if (showToastForRestore.current) return
-    showToastForRestore.current = true
-    if (boot.tabs.length > 1) {
-      notify(t('app.sessionRestored'), 'info')
-    }
-  }, [boot.tabs.length, notify, t])
-
   const style = {
     '--left-width': `${layout.leftWidth}px`,
     '--right-width': `${layout.rightWidth}px`,
   } as CSSProperties
 
   return (
-    <InfrastructureStatusProvider>
       <div className={cx('app-shell', immersive && 'app-shell-immersive')} style={style}>
         <header className="app-chrome">
         <div className="brand-bar">
           <div className="brand">
             <span className="brand-glyph">
-              <Icon name="workbench" size={17} />
+              <Icon name="workbench" size={18} />
             </span>
             <div className="brand-copy">
               <strong>Personal AI Workbench</strong>
@@ -694,6 +659,7 @@ export default function App() {
             <span className="brand-rule" />
           </div>
           <div className="brand-actions">
+            <ThemeSwitcher />
             <LanguageSwitcher />
             <button
               type="button"
@@ -728,10 +694,10 @@ export default function App() {
 
         <div className="editor-bar">
           <TabStrip
-            tabs={displayTabs}
-            activeId={activeTab.id}
-            onSelect={selectTab}
-            onClose={closeTab}
+            workSessions={workSessions}
+            activeWorkSessionId={activeWorkSessionId}
+            onSelect={selectWorkSession}
+            onClose={closeWorkSession}
             onNewCapture={() => openView('capture')}
           />
           <div className="editor-bar-right">
@@ -773,7 +739,7 @@ export default function App() {
       >
         {!immersive && (
           <>
-            <ContextTree activeTab={activeTab} openView={openView} apiStatus={apiStatus} />
+            <ContextTree activeView={activeViewState} openView={openView} apiStatus={apiStatus} />
             <ResizeHandle
               side="left"
               label={t('app.resizeContext')}
@@ -784,10 +750,20 @@ export default function App() {
         )}
 
         <main className="workspace-main">
-          <div className="tab-content" key={activeTab.id}>
-            {renderTab(activeTab, {
+          <div
+            className="tab-content"
+            key={
+              activeWorkSession
+                ? `work-session:${activeWorkSession.id}`
+                : `${fixedView.kind}:${fixedView.params?.id ?? ''}`
+            }
+          >
+            {renderView(activeViewState, {
               openView,
-              closeTab,
+              openPageWorkSession,
+              closePageSession: activeWorkSession
+                ? () => closeWorkSession(activeWorkSession.id)
+                : undefined,
               setImmersive,
               immersive,
             })}
@@ -811,8 +787,42 @@ export default function App() {
           </>
         )}
       </div>
+
+      {pendingClose && (
+        <Modal
+          title={t('workSession.unsavedClose')}
+          eyebrow={t('tabs.openTabs')}
+          onClose={() => setPendingClose(null)}
+          footer={
+            <>
+              <button
+                type="button"
+                className="button ghost"
+                onClick={() => void resolvePendingClose('cancel')}
+              >
+                {t('common.cancel')}
+              </button>
+              <button
+                type="button"
+                className="button ghost"
+                onClick={() => void resolvePendingClose('discard_and_close')}
+              >
+                {t('page.discardAndClose')}
+              </button>
+              <button
+                type="button"
+                className="button primary"
+                onClick={() => void resolvePendingClose('save_and_close')}
+              >
+                {t('page.saveAndClose')}
+              </button>
+            </>
+          }
+        >
+          <p>{t('page.unsavedBody')}</p>
+        </Modal>
+      )}
     </div>
-    </InfrastructureStatusProvider>
   )
 }
 
@@ -842,19 +852,26 @@ function ResizeHandle({
   )
 }
 
-function renderTab(
-  tab: WorkspaceTab,
+function renderView(
+  view: ViewState,
   context: {
     openView: OpenView
-    closeTab: (id: string) => void
+    openPageWorkSession: OpenPageSession
+    closePageSession?: () => void
     setImmersive: (value: boolean) => void
     immersive: boolean
   },
 ): ReactNode {
-  const { openView, closeTab, setImmersive, immersive } = context
-  const id = tab.params?.id
+  const {
+    openView,
+    openPageWorkSession,
+    closePageSession,
+    setImmersive,
+    immersive,
+  } = context
+  const id = view.params?.id
 
-  switch (tab.kind) {
+  switch (view.kind) {
     case 'home':
       return <HomeView openView={openView} />
     case 'capture':
@@ -877,18 +894,24 @@ function renderTab(
           onEnterImmersive={() => setImmersive(true)}
           onExitImmersive={() => setImmersive(false)}
           openView={openView}
+          openPageWorkSession={openPageWorkSession}
         />
       ) : (
         <MissingTarget openView={openView} kind="dossier" />
       )
     case 'pages':
-      return <PagesView openView={openView} />
+      return (
+        <PagesView
+          openView={openView}
+          openPageWorkSession={openPageWorkSession}
+        />
+      )
     case 'page':
       return id ? (
         <PageReaderView
           pageId={id}
           openView={openView}
-          onClose={() => closeTab(tab.id)}
+          onClose={closePageSession ?? (() => openView('pages'))}
         />
       ) : (
         <MissingTarget openView={openView} kind="page" />
@@ -926,7 +949,16 @@ function renderTab(
     case 'arsenal':
       return <PlaceholderView kind="arsenal" openView={openView} />
     case 'infrastructure':
-      return <InfrastructureView />
+      return <InfrastructureView openView={openView} />
+    case 'infrastructure-detail':
+      return (
+        <InfrastructureDetailView
+          infrastructureId={id ?? ''}
+          openView={openView}
+        />
+      )
+    case 'local-infrastructure':
+      return <LocalInfrastructureView openView={openView} />
     default:
       return <HomeView openView={openView} />
   }

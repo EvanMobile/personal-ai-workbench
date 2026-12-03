@@ -1,29 +1,27 @@
 import { useState } from 'react'
-import type { InfrastructureOverall, OpenView, ViewKind, WorkspaceTab } from '../types'
+import type { OpenView, ViewKind, ViewState } from '../types'
 import { cx } from '../utils'
 import { Icon, type IconName } from './Icon'
 import { MicroLabel } from './ui'
 import { useI18n } from '../i18n'
-import { useInfrastructureContext } from '../contexts/InfrastructureContext'
 
 interface ContextTreeProps {
-  activeTab: WorkspaceTab | null
+  activeView: ViewState | null
   openView: OpenView
   apiStatus: 'checking' | 'online' | 'offline'
 }
 
-function activeClass(activeTab: WorkspaceTab | null, kind: ViewKind): string {
-  return activeTab?.kind === kind ? 'tree-row tree-row-active' : 'tree-row'
+function activeClass(activeView: ViewState | null, kind: ViewKind): string {
+  return activeView?.kind === kind ? 'tree-row tree-row-active' : 'tree-row'
 }
 
-export function ContextTree({ activeTab, openView, apiStatus }: ContextTreeProps) {
+export function ContextTree({ activeView, openView, apiStatus }: ContextTreeProps) {
   const { t } = useI18n()
   const [replayOpen, setReplayOpen] = useState(false)
   const [arsenalOpen, setArsenalOpen] = useState(false)
   const [ragOpen, setRagOpen] = useState(true)
   const [wikiOpen, setWikiOpen] = useState(true)
   const [infraOpen, setInfraOpen] = useState(false)
-  const { data: infrastructure, loading: infrastructureLoading } = useInfrastructureContext()
 
   const openProduct = (kind: 'project-replay' | 'arsenal', title: string) => {
     openView(kind, undefined, title)
@@ -33,31 +31,6 @@ export function ContextTree({ activeTab, openView, apiStatus }: ContextTreeProps
     setWikiOpen(true)
     openView('dossiers', undefined, t('nav.dossiers'))
   }
-
-  const infrastructureOverall: InfrastructureOverall | 'checking' =
-    infrastructure?.overall ?? (infrastructureLoading ? 'checking' : 'unknown')
-  const infrastructureLabel = (() => {
-    switch (infrastructureOverall) {
-      case 'running':
-        return t('infrastructure.running')
-      case 'stopped':
-        return t('infrastructure.stopped')
-      case 'starting':
-        return t('infrastructure.starting')
-      case 'stopping':
-        return t('infrastructure.stopping')
-      case 'degraded':
-        return t('infrastructure.degraded')
-      case 'failed':
-        return t('infrastructure.failed')
-      case 'blocked':
-        return t('infrastructure.blocked')
-      case 'checking':
-        return t('infrastructure.checking')
-      default:
-        return t('infrastructure.unknown')
-    }
-  })()
 
   return (
     <aside className="context-panel" aria-label={t('nav.contextDirectory')}>
@@ -69,7 +42,7 @@ export function ContextTree({ activeTab, openView, apiStatus }: ContextTreeProps
       <div className="tree-root">
         <button
           type="button"
-          className={cx('tree-row', 'tree-row-root', activeTab?.kind === 'home' && 'tree-row-active')}
+          className={cx('tree-row', 'tree-row-root', activeView?.kind === 'home' && 'tree-row-active')}
           onClick={() => openView('home')}
         >
           <span className="tree-chevron">
@@ -106,7 +79,7 @@ export function ContextTree({ activeTab, openView, apiStatus }: ContextTreeProps
                 type="button"
                 className={cx(
                   'tree-product-label',
-                  activeTab?.kind.startsWith('rag-') && 'active',
+                  activeView?.kind.startsWith('rag-') && 'active',
                 )}
                 onClick={() => {
                   setRagOpen(true)
@@ -125,13 +98,13 @@ export function ContextTree({ activeTab, openView, apiStatus }: ContextTreeProps
                 <TreeLeaf
                   icon="database"
                   label={t('nav.ragDatasets')}
-                  active={activeTab?.kind === 'rag-datasets' || activeTab?.kind === 'rag-dataset'}
+                  active={activeView?.kind === 'rag-datasets' || activeView?.kind === 'rag-dataset'}
                   onClick={() => openView('rag-datasets')}
                 />
                 <TreeLeaf
                   icon="folder"
                   label={t('nav.ragDossiers')}
-                  active={activeTab?.kind === 'rag-dossiers' || activeTab?.kind === 'rag-dossier' || activeTab?.kind === 'rag-run'}
+                  active={activeView?.kind === 'rag-dossiers' || activeView?.kind === 'rag-dossier' || activeView?.kind === 'rag-run'}
                   onClick={() => openView('rag-dossiers')}
                 />
               </div>
@@ -151,7 +124,7 @@ export function ContextTree({ activeTab, openView, apiStatus }: ContextTreeProps
               </button>
               <button
                 type="button"
-                className={cx('tree-product-label', activeTab?.kind === 'project-replay' && 'active')}
+                className={cx('tree-product-label', activeView?.kind === 'project-replay' && 'active')}
                 onClick={() => {
                   setReplayOpen(true)
                   openProduct('project-replay', t('nav.projectReplay'))
@@ -185,7 +158,7 @@ export function ContextTree({ activeTab, openView, apiStatus }: ContextTreeProps
               </button>
               <button
                 type="button"
-                className={cx('tree-product-label', activeTab?.kind === 'arsenal' && 'active')}
+                className={cx('tree-product-label', activeView?.kind === 'arsenal' && 'active')}
                 onClick={() => {
                   setArsenalOpen(true)
                   openProduct('arsenal', t('nav.personalArsenal'))
@@ -235,19 +208,19 @@ export function ContextTree({ activeTab, openView, apiStatus }: ContextTreeProps
                 <TreeLeaf
                   icon="folder"
                   label={t('nav.dossiers')}
-                  active={activeTab?.kind === 'dossiers' || activeTab?.kind === 'dossier'}
+                  active={activeView?.kind === 'dossiers' || activeView?.kind === 'dossier'}
                   onClick={() => openView('dossiers')}
                 />
                 <TreeLeaf
                   icon="layers"
                   label={t('nav.cards')}
-                  active={activeTab?.kind === 'cards' || activeTab?.kind === 'card'}
+                  active={activeView?.kind === 'cards' || activeView?.kind === 'card'}
                   onClick={() => openView('cards')}
                 />
                 <TreeLeaf
                   icon="page"
                   label={t('nav.pages')}
-                  active={activeTab?.kind === 'pages' || activeTab?.kind === 'page'}
+                  active={activeView?.kind === 'pages' || activeView?.kind === 'page'}
                   onClick={() => openView('pages')}
                 />
               </div>
@@ -258,7 +231,7 @@ export function ContextTree({ activeTab, openView, apiStatus }: ContextTreeProps
 
           <button
             type="button"
-            className={cx(activeClass(activeTab, 'capture'), 'tree-capture')}
+            className={cx(activeClass(activeView, 'capture'), 'tree-capture')}
             onClick={() => openView('capture')}
           >
             <span className="tree-indent" />
@@ -284,31 +257,104 @@ export function ContextTree({ activeTab, openView, apiStatus }: ContextTreeProps
           </button>
           <button
             type="button"
-            className={cx('tree-product-label', activeTab?.kind === 'infrastructure' && 'active')}
+            className={cx(
+              'tree-product-label',
+              (activeView?.kind === 'infrastructure' ||
+                activeView?.kind === 'infrastructure-detail' ||
+                activeView?.kind === 'local-infrastructure') &&
+                'active',
+            )}
             onClick={() => {
               setInfraOpen(true)
               openView('infrastructure', undefined, t('nav.infrastructure'))
             }}
           >
-            <span
-              className={cx('infra-status-light', `infra-status-${infrastructureOverall}`)}
-              title={infrastructureLabel}
-              aria-label={infrastructureLabel}
-            />
             <span className="tree-icon">
-              <Icon name="activity" size={13} />
+              <Icon name="grid" size={13} />
             </span>
             <span className="tree-label">{t('nav.infrastructure')}</span>
-            <span className="infra-status-text">{infrastructureLabel}</span>
           </button>
         </div>
         {infraOpen && (
           <div className="tree-subtree">
             <TreeLeaf
-              icon="database"
+              icon="grid"
+              label={t('nav.infrastructureOverview')}
+              active={activeView?.kind === 'infrastructure'}
+              onClick={() =>
+                openView('infrastructure', undefined, t('nav.infrastructureOverview'))
+              }
+            />
+            <TreeLeaf
+              icon="server"
+              label={t('nav.localInfrastructure')}
+              active={activeView?.kind === 'local-infrastructure'}
+              onClick={() =>
+                openView(
+                  'local-infrastructure',
+                  undefined,
+                  t('nav.localInfrastructure'),
+                )
+              }
+            />
+            <TreeLeaf
+              icon="layers"
+              label={t('nav.langchain')}
+              active={
+                activeView?.kind === 'infrastructure-detail' &&
+                activeView.params?.id === 'langchain'
+              }
+              onClick={() =>
+                openView('infrastructure-detail', { id: 'langchain' }, t('nav.langchain'))
+              }
+            />
+            <TreeLeaf
+              icon="langfuse"
               label={t('nav.langfuse')}
-              active={activeTab?.kind === 'infrastructure'}
-              onClick={() => openView('infrastructure', undefined, t('nav.infrastructure'))}
+              active={
+                activeView?.kind === 'infrastructure-detail' &&
+                activeView.params?.id === 'langfuse'
+              }
+              onClick={() =>
+                openView('infrastructure-detail', { id: 'langfuse' }, t('nav.langfuse'))
+              }
+            />
+            <TreeLeaf
+              icon="workbench"
+              label={t('nav.langgraph')}
+              active={
+                activeView?.kind === 'infrastructure-detail' &&
+                activeView.params?.id === 'langgraph'
+              }
+              onClick={() =>
+                openView('infrastructure-detail', { id: 'langgraph' }, t('nav.langgraph'))
+              }
+            />
+            <TreeLeaf
+              icon="link"
+              label={t('nav.mcpAdapters')}
+              active={
+                activeView?.kind === 'infrastructure-detail' &&
+                activeView.params?.id === 'mcp-adapters'
+              }
+              onClick={() =>
+                openView(
+                  'infrastructure-detail',
+                  { id: 'mcp-adapters' },
+                  t('nav.mcpAdapters'),
+                )
+              }
+            />
+            <TreeLeaf
+              icon="deployment"
+              label={t('nav.deployment')}
+              active={
+                activeView?.kind === 'infrastructure-detail' &&
+                activeView.params?.id === 'deployment'
+              }
+              onClick={() =>
+                openView('infrastructure-detail', { id: 'deployment' }, t('nav.deployment'))
+              }
             />
           </div>
         )}

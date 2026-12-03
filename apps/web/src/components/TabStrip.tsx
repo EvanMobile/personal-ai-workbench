@@ -4,7 +4,7 @@ import { Icon, type IconName } from './Icon'
 import { useI18n } from '../i18n'
 
 const sessionIcon: Record<WorkSession['kind'], IconName> = {
-  dossier: 'folder-open',
+  page: 'page',
 }
 
 interface TabStripProps {

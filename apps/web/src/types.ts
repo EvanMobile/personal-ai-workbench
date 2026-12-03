@@ -1,5 +1,7 @@
 /* Domain types for the Personal AI Workbench API (P1.M1 contract). */
 
+import type { MessageKey } from './i18n/messages'
+
 export interface HealthResponse {
   status: string
   database: string
@@ -116,10 +118,22 @@ export interface DossierEdge {
   reason: string
 }
 
+export interface DossierResource {
+  id: string
+  resource_kind: 'card' | 'page' | 'raw_content' | 'artifact' | string
+  resource_id: string
+  title: string | null
+  status: string | null
+  role: string | null
+  position: number
+  added_at: string
+}
+
 export interface DossierDetailData {
   dossier: DossierSummary
   cards: Asset[]
   edges: DossierEdge[]
+  resources?: DossierResource[]
 }
 
 export interface DossierAssetResponse {
@@ -130,9 +144,12 @@ export interface DossierAssetResponse {
 
 export interface PageSummary {
   id: string
-  dossier_id: string
+  dossier_id: string | null
   title: string
   version: number
+  current_version_id?: string | null
+  status: string
+  deleted_at?: string | null
   updated_at: string
   cover_asset_id: string | null
 }
@@ -156,6 +173,11 @@ export interface PageVersion {
   source_asset_ids: string[]
   renderer: string
   model: string
+  origin?: 'generated' | 'manual' | 'mixed' | string
+  origin_dossier_id?: string | null
+  created_by?: string | null
+  note?: string | null
+  base_version_id?: string | null
   created_at: string
 }
 
@@ -318,21 +340,94 @@ export type ViewKind =
   | 'project-replay'
   | 'arsenal'
   | 'infrastructure'
+  | 'infrastructure-detail'
+  | 'local-infrastructure'
+
+export const VIEW_KINDS: ReadonlySet<ViewKind> = new Set<ViewKind>([
+  'home',
+  'capture',
+  'cards',
+  'card',
+  'dossiers',
+  'dossier',
+  'pages',
+  'page',
+  'draft',
+  'rag-datasets',
+  'rag-dataset',
+  'rag-dossiers',
+  'rag-dossier',
+  'rag-run',
+  'project-replay',
+  'arsenal',
+  'infrastructure',
+  'infrastructure-detail',
+  'local-infrastructure',
+])
 
 export interface ViewParams {
   id?: string
   title?: string
 }
 
-export interface WorkspaceTab {
-  id: string
+/**
+ * A single visible view. Fixed views are not tabs; Work Sessions live in
+ * WorkspaceSnapshot.workSessions and are rendered through their own view.
+ */
+export interface ViewState {
   kind: ViewKind
-  title: string
   params?: ViewParams
-  closable: boolean
+  title?: string
 }
 
+export type WorkSessionKind = 'page'
+
+export interface WorkSession {
+  id: string
+  kind: WorkSessionKind
+  pageId: string
+  baseVersionId?: string
+  sourceDossierId?: string
+  title: string
+}
+
+export type ActiveView =
+  | { surface: 'fixed'; view: ViewState }
+  | { surface: 'work-session'; session: WorkSession }
+
+export interface WorkspaceSnapshot {
+  version: 3
+  fixedView: ViewState
+  workSessions: WorkSession[]
+  activeWorkSessionId: string | null
+}
+
+export type WorkSessionCloseAction =
+  | 'save_and_close'
+  | 'discard_and_close'
+  | 'close'
+  | 'cancel'
+
+export type WorkSessionCloseDecision =
+  | { status: 'allow' }
+  | {
+      status: 'confirm'
+      actions: WorkSessionCloseAction[]
+      messageKey: MessageKey
+    }
+  | { status: 'blocked'; reasonKey: MessageKey }
+
+export type WorkSessionClosePolicy = (
+  session: WorkSession,
+) => WorkSessionCloseDecision
+
 export type OpenView = (kind: ViewKind, params?: ViewParams, title?: string) => void
+
+export type OpenPageSession = (
+  pageId: string,
+  sourceDossierId?: string,
+  title?: string,
+) => void
 
 export interface ToastMessage {
   id: number

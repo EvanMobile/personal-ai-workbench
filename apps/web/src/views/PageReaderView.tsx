@@ -1,7 +1,9 @@
-import { api } from '../api'
+import { useCallback, useEffect, useState } from 'react'
+import { api, errorMessage } from '../api'
 import { ArtifactImage } from '../components/ArtifactImage'
 import { Icon } from '../components/Icon'
 import { Markdown } from '../components/Markdown'
+import { useToast } from '../components/Toast'
 import {
   EmptyState,
   ErrorBanner,
@@ -10,6 +12,7 @@ import {
   Tag,
 } from '../components/ui'
 import { useAsyncData } from '../hooks/useAsyncData'
+import { registerPageDraft } from '../pageDrafts'
 import type { OpenView, PageContent, PageDetailData, PageSection } from '../types'
 import { formatDate } from '../utils'
 import { useI18n } from '../i18n'
@@ -41,10 +44,73 @@ export function PageReaderView({
   openView: OpenView
 }) {
   const { t } = useI18n()
-  const { data, loading, error, reload } = useAsyncData<PageDetailData>(
+  const { notify } = useToast()
+  const { data, loading, error, reload, setData } = useAsyncData<PageDetailData>(
     (signal) => api.page(pageId, signal),
     [pageId],
   )
+  const [editing, setEditing] = useState(false)
+  const [draftText, setDraftText] = useState('')
+  const [initialText, setInitialText] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
+
+  const startEditing = () => {
+    const parsed = parseContent(data?.current?.content_json)
+    const text = JSON.stringify(parsed.content ?? {}, null, 2)
+    setDraftText(text)
+    setInitialText(text)
+    setSaveError(null)
+    setEditing(true)
+  }
+
+  const saveDraft = useCallback(async (): Promise<boolean> => {
+    if (!data?.current) return false
+    let content: Record<string, unknown>
+    try {
+      const parsed: unknown = JSON.parse(draftText)
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        setSaveError(t('page.invalidJson'))
+        return false
+      }
+      content = parsed as Record<string, unknown>
+    } catch {
+      setSaveError(t('page.invalidJson'))
+      return false
+    }
+    setSaving(true)
+    setSaveError(null)
+    try {
+      const detail = await api.savePageVersion(pageId, {
+        base_version_id: data.current.id,
+        content,
+        origin: 'manual',
+      })
+      setData(detail)
+      setEditing(false)
+      setInitialText(draftText)
+      notify(t('page.saved'), 'success')
+      return true
+    } catch (caught) {
+      setSaveError(errorMessage(caught))
+      return false
+    } finally {
+      setSaving(false)
+    }
+  }, [data, draftText, notify, pageId, setData, t])
+
+  useEffect(() => {
+    if (!editing) return
+    return registerPageDraft(pageId, {
+      dirty: draftText !== initialText,
+      save: saveDraft,
+      discard: () => {
+        setDraftText(initialText)
+        setEditing(false)
+        setSaveError(null)
+      },
+    })
+  }, [draftText, editing, initialText, pageId, saveDraft])
 
   if (loading && !data) {
     return (
@@ -77,6 +143,63 @@ export function PageReaderView({
 
   if (!data) return null
 
+  if (editing) {
+    return (
+      <div className="view-scroll reader-scroll">
+        <div className="reader-inner">
+          <div className="reader-toolbar">
+            <button
+              type="button"
+              className="back-link"
+              onClick={() => {
+                setDraftText(initialText)
+                setEditing(false)
+                setSaveError(null)
+              }}
+            >
+              <Icon name="arrow-left" size={12} /> {t('page.discard')}
+            </button>
+            <span className="reader-toolbar-meta">
+              {t('common.version')} {data.current?.version ?? data.page.version}
+            </span>
+          </div>
+          <section className="page-editor">
+            <MicroLabel>{t('page.editor')}</MicroLabel>
+            <p className="page-editor-hint">{t('page.editorHint')}</p>
+            <textarea
+              className="page-json-editor"
+              value={draftText}
+              onChange={(event) => setDraftText(event.target.value)}
+              spellCheck={false}
+            />
+            {saveError && <ErrorBanner message={saveError} />}
+            <div className="page-editor-actions">
+              <button
+                type="button"
+                className="button ghost"
+                onClick={() => {
+                  setDraftText(initialText)
+                  setEditing(false)
+                  setSaveError(null)
+                }}
+              >
+                {t('page.discard')}
+              </button>
+              <button
+                type="button"
+                className="button primary"
+                onClick={() => void saveDraft()}
+                disabled={saving || draftText === initialText}
+              >
+                {saving ? t('page.saving') : t('common.saveChanges')}
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+    )
+  }
+
   const parsed = parseContent(data.current?.content_json)
   const content = parsed.content
   const sections = Array.isArray(content?.sections) ? content.sections : []
@@ -93,6 +216,9 @@ export function PageReaderView({
             <span className="reader-toolbar-meta">
               {t('common.version')} {data.current?.version ?? data.page.version}
             </span>
+            <button type="button" className="button ghost small" onClick={startEditing}>
+              <Icon name="edit" size={12} /> {t('page.edit')}
+            </button>
             <button type="button" className="icon-button" onClick={onClose} aria-label={t('page.closeReader')}>
               <Icon name="x" size={14} />
             </button>

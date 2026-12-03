@@ -8,6 +8,7 @@ import type {
   ConversationSummary,
   DossierAssetResponse,
   DossierDetailData,
+  DossierResource,
   DossierSummary,
   Draft,
   HealthResponse,
@@ -219,6 +220,36 @@ export const api = {
   dossier: (id: string, signal?: AbortSignal) =>
     request<DossierDetailData>(`/knowledge/dossiers/${q(id)}`, { signal }),
 
+  dossierResources: (id: string, signal?: AbortSignal) =>
+    request<DossierResource[]>(`/knowledge/dossiers/${q(id)}/resources`, { signal }),
+
+  attachDossierResource: (
+    id: string,
+    resourceKind: string,
+    resourceId: string,
+    position = 0,
+    signal?: AbortSignal,
+  ) =>
+    request<Record<string, unknown>>(`/knowledge/dossiers/${q(id)}/resources`, {
+      method: 'POST',
+      body: { resource_kind: resourceKind, resource_id: resourceId, position },
+      signal,
+    }),
+
+  detachDossierResource: (
+    id: string,
+    resourceKind: string,
+    resourceId: string,
+    signal?: AbortSignal,
+  ) =>
+    request<void>(
+      `/knowledge/dossiers/${q(id)}/resources/${q(resourceKind)}/${q(resourceId)}`,
+      { method: 'DELETE', signal },
+    ),
+
+  deleteDossier: (id: string, signal?: AbortSignal) =>
+    request<void>(`/knowledge/dossiers/${q(id)}`, { method: 'DELETE', signal }),
+
   addDossierAssets: (id: string, assetIds: string[], signal?: AbortSignal) =>
     request<DossierAssetResponse>(`/knowledge/dossiers/${q(id)}/assets`, {
       method: 'POST',
@@ -243,6 +274,26 @@ export const api = {
 
   page: (id: string, signal?: AbortSignal) =>
     request<PageDetailData>(`/knowledge/pages/${q(id)}`, { signal }),
+
+  savePageVersion: (
+    id: string,
+    payload: {
+      base_version_id: string | null
+      content: Record<string, unknown>
+      origin?: string
+      note?: string | null
+      source_result_ids?: string[]
+    },
+    signal?: AbortSignal,
+  ) =>
+    request<PageDetailData>(`/knowledge/pages/${q(id)}/versions`, {
+      method: 'POST',
+      body: payload,
+      signal,
+    }),
+
+  deletePage: (id: string, signal?: AbortSignal) =>
+    request<void>(`/knowledge/pages/${q(id)}`, { method: 'DELETE', signal }),
 
   regenerateArtifact: (id: string, signal?: AbortSignal) =>
     request<unknown>(`/artifacts/${q(id)}/regenerate`, {

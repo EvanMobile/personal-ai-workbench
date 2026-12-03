@@ -37,6 +37,8 @@ class ArtifactCreate(BaseModel):
 def list_artifacts(
     target_type: str | None = None,
     target_id: str | None = None,
+    asset_id: str | None = None,
+    page_id: str | None = None,
     session: Session = Depends(get_session),
 ) -> list[dict[str, Any]]:
     stmt = select(Artifact).order_by(Artifact.updated_at.desc())
@@ -44,6 +46,10 @@ def list_artifacts(
         stmt = stmt.where(Artifact.target_type == target_type)
     if target_id:
         stmt = stmt.where(Artifact.target_id == target_id)
+    if asset_id:
+        stmt = stmt.where(Artifact.asset_id == asset_id)
+    if page_id:
+        stmt = stmt.where(Artifact.page_id == page_id)
     return [artifact_payload(item) for item in session.scalars(stmt).all()]
 
 

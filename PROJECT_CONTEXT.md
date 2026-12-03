@@ -21,6 +21,14 @@
 - **CURRENT — 下一阶段：** 先完成 B3-A 前置条件与契约（M03 Shared UoW、Page Schema、`parse_run_id` 唯一约束、Verified Source Snapshot）；需 Owner 明确授权，不得直接把 B2 核心验收转换为 B3/M2 开工。
 - **DOCS：** [docs/README.md](docs/README.md) 为统一文档索引。B3/M2/Contract/ADR 已纳入项目文档目录，仍按设计/契约状态标记；实现状态以各文档标记为准，Git 提交状态以实际 Git 历史为准；不得当作已实现事实。
 
+## 00-C. 2026-12-03 FE Design System / Infrastructure 状态
+
+- **CONFIRMED（代码，未提交）**：Web FE 使用 `apps/web/src/styles.css` 的 FLEXOKI Base Primitive + Semantic Tokens（含 legacy aliases）；Dark 默认，Light 为 provisional；`ThemeProvider`/`ThemeSwitcher` 与 `index.html` 首屏主题脚本一致；图标统一经 `Icon.tsx`（`lucide-react`）输出。
+- **CONFIRMED（边界）**：Engineering Capability Registry 是静态能力目录，不调用运维 API、不轮询；Local Infrastructure Ops 复用真实 `GET /api/v1/infrastructure/status` 与 Start/Stop/Restart API，局部 Provider 仅在页面挂载时轮询。
+- **CONFIRMED（响应式）**：760px Chat 为 Overlay Drawer；940px 隐藏 Context Panel；Stage B 截图检查页面横向溢出均为 0。
+- **PENDING（提交/验证）**：FE 工作区尚未提交；`App.tsx`/`types.ts` 当前整体版本含 Personal Knowledge 变更，Stage B 不拆分/不暂存。阶段存档见 [FE Design System / Infrastructure](docs/archive/fe-design-system-infrastructure-v1.md)。
+- **DEFERRED / 限制**：Light 色板未最终验收；Vite chunk >500 kB 警告；Page WorkSession 截图因无 Page 数据未采集。
+
 ## 00. RAG Lab 当前状态（2026-11-30，历史段落）
 
 - **CONFIRMED — M1-A 已完成**：Execution & Dossier Foundation、M05 Runtime/Worker、M06 Facade、M01 RAG API、RAG FE、Evidence State 已实现。M05 是唯一 Execution Runtime，不建立第二套任务系统。
@@ -72,6 +80,17 @@
 - **DECIDED**：协作遵循 **Human-Owned Engineering, AI-Assisted Implementation**；职责、Knowledge Mastery、Learning Gate 和 Milestone Capability Review 见 [`docs/governance/human-owned-engineering.md`](docs/governance/human-owned-engineering.md)。
 - **CONFIRMED**：Knowledge Mastery L1-L4 与本文件的 L1/L2/L3 Minimum Sufficient Review（CR Policy）是两套不同制度；前者评估人的知识能力，后者定义代码审查深度。
 - **CONFIRMED**：Frozen Scope v1.0 已按 Project Owner 提供的完整批准文本记录于治理文档。施工不得自行缩减、重新解释或扩展该范围。
+
+## 00-B. 2026-12-03 Personal Knowledge Schema Foundation 状态
+
+- **IMPLEMENTED（代码）**：`DossierResource`、Page/PageVersion 版本化字段、`page_version_assets(position)`、`ProcessingResult`/`PageVersionSource`、Artifact owner FK 的 ORM、Service、API 与 Alembic Migration 文件 `sf01_dossier_resources → sf02_page_version → sf03_processing → sf04_artifact_owner` 已落盘。
+- **IMPLEMENTED（FE）**：Page-centric WorkSession v3（pageId 去重）、Dossier/Global Collection 浏览不建 Session、Page JSON 编辑器与内存 Draft/Save/Discard/Close 确认；旧 v2 Dossier Session 不迁移。
+- **NOT APPLIED**：`workbench` 仍在 `8e66bec94618`；仓库 head `b3a2d7c41e09` 与 sf01–sf04 均未应用。应用代码在 Migration 应用前不保证运行。
+- **NOT VERIFIED**：未执行 DB Migration、DB tests、API 集成测试或浏览器交互验证；`pnpm build` 与 FE checks 通过，后端静态导入/编译通过。
+- **DEFERRED**：SF-07 Legacy Cleanup（`pages.dossier_id`、`current_version`、`source_asset_ids`、artifact target、`dossier_assets`）保留兼容；Page 发布工作流、管理员物理清理未实现。
+- **IMPLEMENTED（收尾）**：Page API 允许无 Dossier 创建；Dossier 资源列表识别 Card/Page/RawContent/Artifact（Raw/Artifact 显示真实状态，无内容读取伪装）。
+- **DEFERRED（收尾）**：ProcessingResult 生产接线——当前唯一生产 Handler 是 RAG `dossier_rollup`，不产出 Page content；未伪造接线。
+- **边界**：M05 仍是唯一 Execution Runtime；RAG Dataset/Source 未进入 DossierResource；正式实施记录见 [Personal Knowledge Schema Foundation](docs/implementation/personal-knowledge-schema-foundation.md)。
 
 ## 01. 项目背景（Project Background）
 

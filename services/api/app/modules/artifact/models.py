@@ -5,7 +5,18 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Boolean, DateTime, Integer, JSON, String, Text
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    JSON,
+    String,
+    Text,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -23,8 +34,15 @@ class Artifact(Base):
     __tablename__ = "artifacts"
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True, default=lambda: new_id("art"))
+    # Legacy polymorphic target retained until SF-07 cleanup.
     target_type: Mapped[str] = mapped_column(String(48), nullable=False, index=True)
     target_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    asset_id: Mapped[str | None] = mapped_column(
+        ForeignKey("knowledge_assets.id", ondelete="SET NULL"), nullable=True
+    )
+    page_id: Mapped[str | None] = mapped_column(
+        ForeignKey("pages.id", ondelete="SET NULL"), nullable=True
+    )
     purpose: Mapped[str] = mapped_column(String(64), nullable=False, default="knowledge_card")
     status: Mapped[str] = mapped_column(String(24), nullable=False, default="pending")
     file_path: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -42,4 +60,13 @@ class Artifact(Base):
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "num_nonnulls(asset_id, page_id) <= 1",
+            name="ck_artifacts_owner_at_most_one",
+        ),
+        Index("ix_artifacts_asset", "asset_id", postgresql_where=text("asset_id IS NOT NULL")),
+        Index("ix_artifacts_page", "page_id", postgresql_where=text("page_id IS NOT NULL")),
     )

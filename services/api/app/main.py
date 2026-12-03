@@ -18,6 +18,7 @@ from app.api.v1.dingtalk.router import router as dingtalk_router
 from app.api.v1.infrastructure.router import router as infrastructure_router
 from app.api.v1.knowledge.router import router as knowledge_router
 from app.api.v1.page.router import router as page_router
+from app.api.v1.processing.router import router as processing_router
 from app.api.v1.rag.errors import (
     RagAPIError,
     rag_api_error_handler,
@@ -54,6 +55,7 @@ app.include_router(capture_router)
 app.include_router(knowledge_router)
 app.include_router(dossier_router)
 app.include_router(page_router)
+app.include_router(processing_router)
 app.include_router(artifact_router)
 app.include_router(chat_router)
 app.include_router(dingtalk_router)

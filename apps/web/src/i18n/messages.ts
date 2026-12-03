@@ -140,10 +140,12 @@ export const zhCN = {
   'nav.expandWiki': '展开个人知识库',
   'nav.checkApi': '检查 API 连接',
   'nav.infrastructure': '基础设施',
+  'nav.localInfrastructure': '本地运维',
   'nav.langfuse': 'Langfuse',
   'nav.expandInfrastructure': '展开基础设施',
   'nav.collapseInfrastructure': '收起基础设施',
   'tabs.infrastructure': '基础设施',
+  'tabs.localInfrastructure': '本地基础设施',
   'infrastructure.eyebrow': '基础设施 / Langfuse',
   'infrastructure.title': 'Infrastructure Control',
   'infrastructure.description': '管理按需运行的 Langfuse、Docker Engine 与 Colima VM 生命周期。',
@@ -209,6 +211,17 @@ export const zhCN = {
   'infrastructure.workspaceUnaffected': 'Langfuse 状态不影响普通知识管理、Dataset 浏览与 Workbench Backend。',
   'infrastructure.dataProtected': '停止操作保留 Langfuse 命名卷；不会执行 docker compose down -v。',
   'infrastructure.retry': '重试',
+  'infrastructure.healthHealthy': '健康',
+  'infrastructure.healthUnhealthy': '异常',
+  'infrastructure.healthUnreachable': '不可达',
+  'infrastructure.localOps.eyebrow': '基础设施 / 本地运维',
+  'infrastructure.localOps.title': 'Local Infrastructure Ops',
+  'infrastructure.localOps.description': '按需管理 Langfuse 的 Colima / Docker / Compose 本地生命周期；状态来自真实后端 API。',
+  'infrastructure.localOps.liveIndicator': '真实状态 · 自动刷新',
+  'infrastructure.localOps.registryHint': '能力目录为静态信息，不调用运维 API。',
+  'infrastructure.localOps.openRegistry': '查看能力目录',
+  'infrastructure.localOps.requestAccepted': '运维请求已提交，状态将自动刷新。',
+  'infrastructure.localOps.noContainers': '未检测到 Compose 容器。',
   'infrastructure.stage.STARTING_COLIMA': '启动 Colima',
   'infrastructure.stage.WAITING_DOCKER': '等待 Docker',
   'infrastructure.stage.STARTING_LANGFUSE': '启动 Langfuse',
@@ -390,6 +403,10 @@ export const zhCN = {
   'dossier.edges': '边',
   'dossier.page': '页面',
   'dossier.hasPage': '已有页面',
+  'dossier.resourceCard': '卡片',
+  'dossier.resourcePage': '页面',
+  'dossier.resourceRaw': '原始文件',
+  'dossier.resourceArtifact': '证据图片',
   'dossier.addCards': '添加卡片',
   'dossier.createPage': '创建页面',
   'dossier.exitFocus': '退出专注',
@@ -475,6 +492,18 @@ export const zhCN = {
   'page.unavailable': '页面不可用',
   'page.back': '返回页面归档',
   'page.closeReader': '关闭阅读器',
+  'page.edit': '编辑内容',
+  'page.editor': 'Page 内容编辑器',
+  'page.editorHint': '以 JSON 编辑 PageContent；保存会创建新版本。',
+  'page.invalidJson': '内容不是合法的 JSON 对象。',
+  'page.saved': '已保存新版本。',
+  'page.saving': '保存中…',
+  'page.discard': '放弃修改',
+  'page.saveFailed': '保存失败，修改仍保留。',
+  'page.unsavedBody': '当前 Page 有未保存修改。请选择保存、放弃或取消。',
+  'page.saveAndClose': '保存并关闭',
+  'page.discardAndClose': '放弃并关闭',
+  'workSession.unsavedClose': '关闭前处理未保存修改',
   'page.knowledgePage': '知识页面',
   'page.page': '页面',
   'page.rendererNa': '渲染器不适用',
@@ -850,6 +879,153 @@ export const zhCN = {
   'rag.status.uploaded': '已上传',
   'rag.status.rejected': '已拒绝',
   'rag.status.unknown': '未知状态',
+
+  'theme.label': '主题',
+  'theme.dark': '深色主题',
+  'theme.light': '浅色主题',
+  'theme.lightProvisional': '浅色主题（临时色板，待完整 FLEXOKI 色阶验证）',
+
+  'nav.infrastructureOverview': '概览',
+  'nav.langchain': 'LangChain',
+  'nav.langgraph': 'LangGraph',
+  'nav.mcpAdapters': 'MCP Adapters',
+  'nav.deployment': 'Deployment',
+
+  'infrastructure.registry.eyebrow': '基础设施 / 注册表',
+  'infrastructure.registry.title': 'AI Engineering Foundation Registry',
+  'infrastructure.registry.description':
+    '记录项目引入的基础设施、能力范围与工程推进阶段。状态由维护者人工更新，不是实时运行监控。',
+  'infrastructure.registry.statusLegend': '状态图例',
+  'infrastructure.registry.coreTitle': 'Core Capability Domains',
+  'infrastructure.registry.coreDescription':
+    'Workbench 关注的核心工程能力域；状态按能力独立维护。',
+  'infrastructure.registry.ecosystemTitle': 'Ecosystem & Developer Infrastructure',
+  'infrastructure.registry.ecosystemDescription':
+    '与核心能力域分开记录的生态工具与开发基础设施。',
+  'infrastructure.registry.manualNote':
+    'Registry 状态来自静态工程记录，不读取容器健康、不探测 API、不控制服务生命周期。',
+  'infrastructure.registry.langSmithNote':
+    'LangSmith 明确不采用，不作为推荐或计划引入的基础设施；Observability 方向采用 LangFuse。',
+  'infrastructure.registry.viewDetail': '查看详情',
+  'infrastructure.registry.docs': '官方文档',
+  'infrastructure.registry.openLocal': '打开本地 UI',
+  'infrastructure.registry.backToOverview': '返回 Overview',
+  'infrastructure.registry.capabilities': '能力模块',
+  'infrastructure.registry.notes': '边界与说明',
+  'infrastructure.registry.unknownTitle': '未找到基础设施详情',
+  'infrastructure.registry.unknownBody': '该 Registry 条目不存在或已被移除。',
+  'infrastructure.registry.unknownAction': '返回 Overview',
+  'infrastructure.registry.status.evaluate': '待评估',
+  'infrastructure.registry.status.planned': '计划中',
+  'infrastructure.registry.status.inProgress': '执行中',
+  'infrastructure.registry.status.adopted': '已引入',
+  'infrastructure.registry.status.rejected': '不采用',
+
+  'infrastructure.domain.documentProcessing.title': 'Document Processing',
+  'infrastructure.domain.documentProcessing.subtitle': '文档处理',
+  'infrastructure.domain.documentProcessing.documentLoaders': 'Document Loaders',
+  'infrastructure.domain.documentProcessing.textSplitters': 'Text Splitters',
+  'infrastructure.domain.documentProcessing.documentTransformers': 'Document Transformers',
+  'infrastructure.domain.documentProcessing.documentObjects': 'Document Objects',
+
+  'infrastructure.domain.models.title': 'Models',
+  'infrastructure.domain.models.subtitle': '模型',
+  'infrastructure.domain.models.chatModels': 'Chat Models',
+  'infrastructure.domain.models.llms': 'LLMs',
+  'infrastructure.domain.models.embeddingModels': 'Embedding Models',
+  'infrastructure.domain.models.modelIntegrations': 'Model Integrations',
+
+  'infrastructure.domain.vectorStores.title': 'Vector Stores',
+  'infrastructure.domain.vectorStores.subtitle': '向量存储',
+  'infrastructure.domain.vectorStores.vectorStoreInterfaces': 'Vector Store Interfaces',
+  'infrastructure.domain.vectorStores.similaritySearch': 'Similarity Search',
+  'infrastructure.domain.vectorStores.metadataFiltering': 'Metadata Filtering',
+  'infrastructure.domain.vectorStores.storeIntegrations': 'Store Integrations',
+
+  'infrastructure.domain.retrievers.title': 'Retrievers',
+  'infrastructure.domain.retrievers.subtitle': '检索器',
+  'infrastructure.domain.retrievers.vectorRetrievers': 'Vector Retrievers',
+  'infrastructure.domain.retrievers.multiQueryRetrieval': 'Multi-Query Retrieval',
+  'infrastructure.domain.retrievers.hybridRetrievalPatterns': 'Hybrid Retrieval Patterns',
+  'infrastructure.domain.retrievers.retrieverInterfaces': 'Retriever Interfaces',
+
+  'infrastructure.domain.tools.title': 'Tools',
+  'infrastructure.domain.tools.subtitle': '工具',
+  'infrastructure.domain.tools.toolInterfaces': 'Tool Interfaces',
+  'infrastructure.domain.tools.toolCalling': 'Tool Calling',
+  'infrastructure.domain.tools.toolkits': 'Toolkits',
+  'infrastructure.domain.tools.externalApiIntegrations': 'External API Integrations',
+
+  'infrastructure.domain.agents.title': 'Agents',
+  'infrastructure.domain.agents.subtitle': '智能体',
+  'infrastructure.domain.agents.agentCreation': 'Agent Creation',
+  'infrastructure.domain.agents.toolExecutionLoop': 'Tool Execution Loop',
+  'infrastructure.domain.agents.agentState': 'Agent State',
+  'infrastructure.domain.agents.middleware': 'Middleware',
+
+  'infrastructure.domain.composition.title': 'Composition',
+  'infrastructure.domain.composition.subtitle': '组合编排',
+  'infrastructure.domain.composition.runnables': 'Runnables',
+  'infrastructure.domain.composition.promptTemplates': 'Prompt Templates',
+  'infrastructure.domain.composition.outputParsers': 'Output Parsers',
+  'infrastructure.domain.composition.structuredOutput': 'Structured Output',
+  'infrastructure.domain.composition.streamingAsync': 'Streaming / Async',
+
+  'infrastructure.domain.memoryContext.title': 'Memory & Context',
+  'infrastructure.domain.memoryContext.subtitle': '记忆与上下文',
+  'infrastructure.domain.memoryContext.messageHistory': 'Message History',
+  'infrastructure.domain.memoryContext.shortTermState': 'Short-term State',
+  'infrastructure.domain.memoryContext.longTermMemoryIntegrations': 'Long-term Memory Integrations',
+  'infrastructure.domain.memoryContext.contextManagement': 'Context Management',
+
+  'infrastructure.ecosystem.langchain.title': 'LangChain',
+  'infrastructure.ecosystem.langchain.kind': '框架',
+  'infrastructure.ecosystem.langchain.summary':
+    '可组合 LLM 应用框架；M2 设计计划引入 text-splitters Provider，但依赖尚未批准或安装。',
+  'infrastructure.ecosystem.langfuse.title': 'LangFuse',
+  'infrastructure.ecosystem.langfuse.kind': '可观测性',
+  'infrastructure.ecosystem.langfuse.summary':
+    'Observability Phase 1 已验收：独立、按需的观测基础设施，不是 Workbench 执行运行时。',
+  'infrastructure.ecosystem.langgraph.title': 'LangGraph',
+  'infrastructure.ecosystem.langgraph.kind': '智能体框架',
+  'infrastructure.ecosystem.langgraph.summary':
+    '多智能体工作流方向，当前仅为 PROPOSED，没有依赖或实现。',
+  'infrastructure.ecosystem.mcpAdapters.title': 'MCP Adapters',
+  'infrastructure.ecosystem.mcpAdapters.kind': '协议集成',
+  'infrastructure.ecosystem.mcpAdapters.summary':
+    'MCP 适配器尚未实现；当前仅存在 Provider Guard 中的关键词约束。',
+  'infrastructure.ecosystem.deployment.title': 'Deployment',
+  'infrastructure.ecosystem.deployment.kind': '本地运行时',
+  'infrastructure.ecosystem.deployment.summary':
+    '当前仅覆盖 LangFuse 使用的本地 Docker / Colima / Compose 部署基础。',
+
+  'infrastructure.detail.langchain.summary':
+    'LangChain 是可组合 LLM 应用框架。Workbench M2 设计计划使用其 text-splitters Provider；依赖未批准、未安装，当前状态为计划中。',
+  'infrastructure.detail.langchain.note':
+    'LangChain 是外部框架；LangGraph 是独立产品，不是 langchain Python 包的内部模块。',
+  'infrastructure.detail.langfuse.summary':
+    'Observability Phase 1 已验收：独立、按需启动的 Trace 基础设施。它不是 Workbench 执行运行时，也不拥有 M05 Run 状态。',
+  'infrastructure.detail.langfuse.note1':
+    '范围：独立部署、Python SDK 基础接入、真实 Smoke Trace、持久化。',
+  'infrastructure.detail.langfuse.note2':
+    '不包含：M05 Trace 集成、生产级 HA、监控告警。',
+  'infrastructure.detail.langfuse.localNote':
+    '本地 UI 地址仅供参考；本页不探测其运行状态。',
+  'infrastructure.detail.langgraph.summary':
+    '多智能体工作流方向，当前仅 PROPOSED；没有依赖或实现。',
+  'infrastructure.detail.langgraph.note':
+    'LangGraph 是独立产品，不是 LangChain Python 包的内部模块。',
+  'infrastructure.detail.mcpAdapters.summary':
+    'MCP 适配器尚未实现；当前仅存在 Provider Guard 中的关键词约束。',
+  'infrastructure.detail.mcpAdapters.note':
+    '未引入 Adapter、API、依赖或运行时配置。',
+  'infrastructure.detail.deployment.summary':
+    '当前仅覆盖 LangFuse 使用的本地 Docker / Colima / Compose 部署基础。',
+  'infrastructure.detail.deployment.note':
+    '不是通用部署平台，也不是运行时健康监控。',
+
+  'tabs.noWorkSessions': '暂无工作现场',
+  'workSession.closeUnavailable': '当前工作现场尚不具备安全关闭能力。',
 } as const
 
 export type MessageKey = keyof typeof zhCN
@@ -996,10 +1172,12 @@ export const enUS: Record<MessageKey, string> = {
   'nav.expandWiki': 'Expand Personal LLM Wiki',
   'nav.checkApi': 'Check API connection',
   'nav.infrastructure': 'Infrastructure',
+  'nav.localInfrastructure': 'Local Ops',
   'nav.langfuse': 'Langfuse',
   'nav.expandInfrastructure': 'Expand infrastructure',
   'nav.collapseInfrastructure': 'Collapse infrastructure',
   'tabs.infrastructure': 'Infrastructure',
+  'tabs.localInfrastructure': 'Local Infrastructure',
   'infrastructure.eyebrow': 'Infrastructure / Langfuse',
   'infrastructure.title': 'Infrastructure Control',
   'infrastructure.description': 'Manage the on-demand Langfuse, Docker Engine and Colima VM lifecycle.',
@@ -1065,6 +1243,17 @@ export const enUS: Record<MessageKey, string> = {
   'infrastructure.workspaceUnaffected': 'Langfuse state does not affect ordinary knowledge management, Dataset browsing or the Workbench backend.',
   'infrastructure.dataProtected': 'Stop preserves Langfuse named volumes; docker compose down -v is never used.',
   'infrastructure.retry': 'Retry',
+  'infrastructure.healthHealthy': 'Healthy',
+  'infrastructure.healthUnhealthy': 'Unhealthy',
+  'infrastructure.healthUnreachable': 'Unreachable',
+  'infrastructure.localOps.eyebrow': 'Infrastructure / Local Ops',
+  'infrastructure.localOps.title': 'Local Infrastructure Ops',
+  'infrastructure.localOps.description': 'Manage the on-demand Colima / Docker / Compose lifecycle for Langfuse; status comes from the real backend API.',
+  'infrastructure.localOps.liveIndicator': 'Live status · auto refresh',
+  'infrastructure.localOps.registryHint': 'The capability registry is static and never calls ops APIs.',
+  'infrastructure.localOps.openRegistry': 'View capability registry',
+  'infrastructure.localOps.requestAccepted': 'Ops request submitted; status will refresh automatically.',
+  'infrastructure.localOps.noContainers': 'No Compose containers detected.',
   'infrastructure.stage.STARTING_COLIMA': 'Starting Colima',
   'infrastructure.stage.WAITING_DOCKER': 'Waiting for Docker',
   'infrastructure.stage.STARTING_LANGFUSE': 'Starting Langfuse',
@@ -1246,6 +1435,10 @@ export const enUS: Record<MessageKey, string> = {
   'dossier.edges': 'edges',
   'dossier.page': 'Page',
   'dossier.hasPage': 'Has page',
+  'dossier.resourceCard': 'Card',
+  'dossier.resourcePage': 'Page',
+  'dossier.resourceRaw': 'Raw file',
+  'dossier.resourceArtifact': 'Evidence image',
   'dossier.addCards': 'Add cards',
   'dossier.createPage': 'Create Page',
   'dossier.exitFocus': 'Exit focus',
@@ -1331,6 +1524,18 @@ export const enUS: Record<MessageKey, string> = {
   'page.unavailable': 'Page unavailable',
   'page.back': 'Back to pages',
   'page.closeReader': 'Close reader',
+  'page.edit': 'Edit content',
+  'page.editor': 'Page content editor',
+  'page.editorHint': 'Edit PageContent as JSON; saving creates a new version.',
+  'page.invalidJson': 'Content is not a valid JSON object.',
+  'page.saved': 'New version saved.',
+  'page.saving': 'Saving…',
+  'page.discard': 'Discard changes',
+  'page.saveFailed': 'Save failed; your changes are still kept.',
+  'page.unsavedBody': 'This Page has unsaved changes. Save, discard, or cancel.',
+  'page.saveAndClose': 'Save and close',
+  'page.discardAndClose': 'Discard and close',
+  'workSession.unsavedClose': 'Handle unsaved changes before closing',
   'page.knowledgePage': 'Knowledge page',
   'page.page': 'PAGE',
   'page.rendererNa': 'renderer n/a',
@@ -1706,6 +1911,153 @@ export const enUS: Record<MessageKey, string> = {
   'rag.status.uploaded': 'Uploaded',
   'rag.status.rejected': 'Rejected',
   'rag.status.unknown': 'Unknown status',
+
+  'theme.label': 'Theme',
+  'theme.dark': 'Dark theme',
+  'theme.light': 'Light theme',
+  'theme.lightProvisional': 'Light theme (provisional palette pending full FLEXOKI validation).',
+
+  'nav.infrastructureOverview': 'Overview',
+  'nav.langchain': 'LangChain',
+  'nav.langgraph': 'LangGraph',
+  'nav.mcpAdapters': 'MCP Adapters',
+  'nav.deployment': 'Deployment',
+
+  'infrastructure.registry.eyebrow': 'Infrastructure / Registry',
+  'infrastructure.registry.title': 'AI Engineering Foundation Registry',
+  'infrastructure.registry.description':
+    'Records the infrastructure the project has adopted, the capability scope, and the engineering stage. Status is maintained manually; it is not live monitoring.',
+  'infrastructure.registry.statusLegend': 'Status legend',
+  'infrastructure.registry.coreTitle': 'Core Capability Domains',
+  'infrastructure.registry.coreDescription':
+    'Core engineering capability domains tracked by the Workbench; each capability keeps its own status.',
+  'infrastructure.registry.ecosystemTitle': 'Ecosystem & Developer Infrastructure',
+  'infrastructure.registry.ecosystemDescription':
+    'Ecosystem tooling and developer infrastructure tracked separately from the core domains.',
+  'infrastructure.registry.manualNote':
+    'Registry status comes from static engineering records. It does not read container health, probe APIs, or control service lifecycle.',
+  'infrastructure.registry.langSmithNote':
+    'LangSmith is explicitly rejected and is not a recommended or planned infrastructure item. LangFuse is the selected observability direction.',
+  'infrastructure.registry.viewDetail': 'View detail',
+  'infrastructure.registry.docs': 'Official docs',
+  'infrastructure.registry.openLocal': 'Open local UI',
+  'infrastructure.registry.backToOverview': 'Back to overview',
+  'infrastructure.registry.capabilities': 'Capability modules',
+  'infrastructure.registry.notes': 'Scope and notes',
+  'infrastructure.registry.unknownTitle': 'Infrastructure detail not found',
+  'infrastructure.registry.unknownBody': 'This registry entry does not exist or has been removed.',
+  'infrastructure.registry.unknownAction': 'Back to overview',
+  'infrastructure.registry.status.evaluate': 'Evaluate',
+  'infrastructure.registry.status.planned': 'Planned',
+  'infrastructure.registry.status.inProgress': 'In progress',
+  'infrastructure.registry.status.adopted': 'Adopted',
+  'infrastructure.registry.status.rejected': 'Rejected',
+
+  'infrastructure.domain.documentProcessing.title': 'Document Processing',
+  'infrastructure.domain.documentProcessing.subtitle': 'Document processing',
+  'infrastructure.domain.documentProcessing.documentLoaders': 'Document Loaders',
+  'infrastructure.domain.documentProcessing.textSplitters': 'Text Splitters',
+  'infrastructure.domain.documentProcessing.documentTransformers': 'Document Transformers',
+  'infrastructure.domain.documentProcessing.documentObjects': 'Document Objects',
+
+  'infrastructure.domain.models.title': 'Models',
+  'infrastructure.domain.models.subtitle': 'Models',
+  'infrastructure.domain.models.chatModels': 'Chat Models',
+  'infrastructure.domain.models.llms': 'LLMs',
+  'infrastructure.domain.models.embeddingModels': 'Embedding Models',
+  'infrastructure.domain.models.modelIntegrations': 'Model Integrations',
+
+  'infrastructure.domain.vectorStores.title': 'Vector Stores',
+  'infrastructure.domain.vectorStores.subtitle': 'Vector stores',
+  'infrastructure.domain.vectorStores.vectorStoreInterfaces': 'Vector Store Interfaces',
+  'infrastructure.domain.vectorStores.similaritySearch': 'Similarity Search',
+  'infrastructure.domain.vectorStores.metadataFiltering': 'Metadata Filtering',
+  'infrastructure.domain.vectorStores.storeIntegrations': 'Store Integrations',
+
+  'infrastructure.domain.retrievers.title': 'Retrievers',
+  'infrastructure.domain.retrievers.subtitle': 'Retrievers',
+  'infrastructure.domain.retrievers.vectorRetrievers': 'Vector Retrievers',
+  'infrastructure.domain.retrievers.multiQueryRetrieval': 'Multi-Query Retrieval',
+  'infrastructure.domain.retrievers.hybridRetrievalPatterns': 'Hybrid Retrieval Patterns',
+  'infrastructure.domain.retrievers.retrieverInterfaces': 'Retriever Interfaces',
+
+  'infrastructure.domain.tools.title': 'Tools',
+  'infrastructure.domain.tools.subtitle': 'Tools',
+  'infrastructure.domain.tools.toolInterfaces': 'Tool Interfaces',
+  'infrastructure.domain.tools.toolCalling': 'Tool Calling',
+  'infrastructure.domain.tools.toolkits': 'Toolkits',
+  'infrastructure.domain.tools.externalApiIntegrations': 'External API Integrations',
+
+  'infrastructure.domain.agents.title': 'Agents',
+  'infrastructure.domain.agents.subtitle': 'Agents',
+  'infrastructure.domain.agents.agentCreation': 'Agent Creation',
+  'infrastructure.domain.agents.toolExecutionLoop': 'Tool Execution Loop',
+  'infrastructure.domain.agents.agentState': 'Agent State',
+  'infrastructure.domain.agents.middleware': 'Middleware',
+
+  'infrastructure.domain.composition.title': 'Composition',
+  'infrastructure.domain.composition.subtitle': 'Composition',
+  'infrastructure.domain.composition.runnables': 'Runnables',
+  'infrastructure.domain.composition.promptTemplates': 'Prompt Templates',
+  'infrastructure.domain.composition.outputParsers': 'Output Parsers',
+  'infrastructure.domain.composition.structuredOutput': 'Structured Output',
+  'infrastructure.domain.composition.streamingAsync': 'Streaming / Async',
+
+  'infrastructure.domain.memoryContext.title': 'Memory & Context',
+  'infrastructure.domain.memoryContext.subtitle': 'Memory & context',
+  'infrastructure.domain.memoryContext.messageHistory': 'Message History',
+  'infrastructure.domain.memoryContext.shortTermState': 'Short-term State',
+  'infrastructure.domain.memoryContext.longTermMemoryIntegrations': 'Long-term Memory Integrations',
+  'infrastructure.domain.memoryContext.contextManagement': 'Context Management',
+
+  'infrastructure.ecosystem.langchain.title': 'LangChain',
+  'infrastructure.ecosystem.langchain.kind': 'Framework',
+  'infrastructure.ecosystem.langchain.summary':
+    'Composable LLM application framework. The M2 design plans a text-splitters provider; the dependency is not approved or installed.',
+  'infrastructure.ecosystem.langfuse.title': 'LangFuse',
+  'infrastructure.ecosystem.langfuse.kind': 'Observability',
+  'infrastructure.ecosystem.langfuse.summary':
+    'Observability Phase 1 is accepted: an independent, on-demand observability foundation, not the Workbench execution runtime.',
+  'infrastructure.ecosystem.langgraph.title': 'LangGraph',
+  'infrastructure.ecosystem.langgraph.kind': 'Agent framework',
+  'infrastructure.ecosystem.langgraph.summary':
+    'Agent workflow direction, currently only PROPOSED; no dependency or implementation.',
+  'infrastructure.ecosystem.mcpAdapters.title': 'MCP Adapters',
+  'infrastructure.ecosystem.mcpAdapters.kind': 'Protocol integration',
+  'infrastructure.ecosystem.mcpAdapters.summary':
+    'MCP adapters are not implemented; only a provider guard keyword exists.',
+  'infrastructure.ecosystem.deployment.title': 'Deployment',
+  'infrastructure.ecosystem.deployment.kind': 'Local runtime',
+  'infrastructure.ecosystem.deployment.summary':
+    'Currently limited to the local Docker / Colima / Compose foundation used by LangFuse.',
+
+  'infrastructure.detail.langchain.summary':
+    'LangChain is a composable LLM application framework. The Workbench M2 design plans to use its text-splitters provider; the dependency is not approved or installed.',
+  'infrastructure.detail.langchain.note':
+    'LangChain is an external framework. LangGraph is a separate product, not a submodule of the langchain Python package.',
+  'infrastructure.detail.langfuse.summary':
+    'Observability Phase 1 is accepted: an independent, on-demand tracing foundation. It is not the Workbench execution runtime and does not own M05 run state.',
+  'infrastructure.detail.langfuse.note1':
+    'Scope: independent deployment, Python SDK tracing, a real smoke trace, and persistence.',
+  'infrastructure.detail.langfuse.note2':
+    'Not included: M05 trace integration, production HA, monitoring and alerting.',
+  'infrastructure.detail.langfuse.localNote':
+    'The local UI URL is for reference only; this page does not probe its runtime status.',
+  'infrastructure.detail.langgraph.summary':
+    'Agent workflow direction, currently only PROPOSED; no dependency or implementation.',
+  'infrastructure.detail.langgraph.note':
+    'LangGraph is a separate product, not a submodule of the LangChain Python package.',
+  'infrastructure.detail.mcpAdapters.summary':
+    'MCP adapters are not implemented; only a provider guard keyword exists.',
+  'infrastructure.detail.mcpAdapters.note':
+    'No adapter, API, dependency, or runtime configuration is introduced.',
+  'infrastructure.detail.deployment.summary':
+    'Currently limited to the local Docker / Colima / Compose foundation used by LangFuse.',
+  'infrastructure.detail.deployment.note':
+    'This is not a general deployment platform or a runtime health monitor.',
+
+  'tabs.noWorkSessions': 'No work sessions',
+  'workSession.closeUnavailable': 'This work session cannot be closed safely yet.',
 }
 
 export const messages = {

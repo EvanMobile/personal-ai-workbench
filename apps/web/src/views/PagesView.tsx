@@ -13,7 +13,13 @@ import {
   ViewHeader,
 } from '../components/ui'
 import { useAsyncData } from '../hooks/useAsyncData'
-import type { Asset, DossierSummary, OpenView, PageSummary } from '../types'
+import type {
+  Asset,
+  DossierSummary,
+  OpenPageSession,
+  OpenView,
+  PageSummary,
+} from '../types'
 import { formatDate, relativeTime } from '../utils'
 import { useI18n } from '../i18n'
 
@@ -23,7 +29,13 @@ interface PagesData {
   dossiers: DossierSummary[]
 }
 
-export function PagesView({ openView }: { openView: OpenView }) {
+export function PagesView({
+  openView,
+  openPageWorkSession,
+}: {
+  openView: OpenView
+  openPageWorkSession: OpenPageSession
+}) {
   const { notify } = useToast()
   const { t } = useI18n()
   const { data, loading, error, reload } = useAsyncData<PagesData>(async (signal) => {
@@ -63,7 +75,7 @@ export function PagesView({ openView }: { openView: OpenView }) {
       setCreateOpen(false)
       notify(t('pages.toastCreated'), 'success')
       reload()
-      openView('page', { id: created.page.id }, created.page.title)
+      openPageWorkSession(created.page.id, dossierId, created.page.title)
     } catch (caught) {
       setCreateError(errorMessage(caught))
     } finally {
@@ -141,7 +153,9 @@ export function PagesView({ openView }: { openView: OpenView }) {
                   key={page.id}
                   type="button"
                   className="page-tile"
-                  onClick={() => openView('page', { id: page.id }, page.title)}
+                  onClick={() =>
+                    openPageWorkSession(page.id, page.dossier_id ?? undefined, page.title)
+                  }
                 >
                   <div className="page-cover">
                     {cover ? (
@@ -165,7 +179,8 @@ export function PagesView({ openView }: { openView: OpenView }) {
                     <div className="page-tile-foot">
                       <span>
                         <Icon name="folder" size={11} />
-                        {t('pages.sourceDossier')} {page.dossier_id.slice(0, 8)}
+                        {t('pages.sourceDossier')}{' '}
+                        {page.dossier_id ? page.dossier_id.slice(0, 8) : t('common.na')}
                       </span>
                       <span>{formatDate(page.updated_at)}</span>
                     </div>
