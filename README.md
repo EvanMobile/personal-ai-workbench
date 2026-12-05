@@ -47,13 +47,50 @@ Personal AI Workbench 正从 Personal Knowledge 的本地知识闭环，延伸�
 
 详细架构、实施记录与阶段计划见 [RAG Lab Dataset / Source 实施记录](docs/implementation/rag-lab-b2-dataset-source-closeout.md) 与 [工程路线图](docs/roadmap/engineering-roadmap-v1.0.md)。
 
+## Infrastructure & Six Core Engineering Capabilities
+
+Infrastructure 区域以当前 URL 为权威来源组织四个同级入口：
+
+- **Architecture Overview** — 架构概览入口；完整架构画布属于 Commit 2。
+- **Core Engineering Capabilities** — 六域能力地图；下含 LLM / Agent / Harness / RAG / Evaluation / Software Systems 六个领域级导航子节点；3×2 领域卡与双栏详情。
+- **Ecosystem & Developer Infrastructure** — LangChain / LangGraph / Langfuse、MCP / A2A。
+- **Local Operations** — Colima / Docker / Compose / Langfuse 真实运行状态；位于导航最后。
+
+六域与 61 项一级能力来自 Obsidian `80-Memory/六大核心工程能力 Baseline.md` v1.0.1（仓库外，仍待 ChatGPT final review）：
+
+| Domain | 一级能力 |
+|---|---:|
+| LLM Engineering | 11 |
+| Agent Engineering | 11 |
+| Harness Engineering | 12 |
+| RAG Engineering | 7 |
+| Evaluation Engineering | 8 |
+| Software Systems Engineering | 12 |
+| **Total** | **61** |
+
+- 628 项二级能力使用显式 `capability / parameter / concept / technology` 映射；当前计数 `448 / 17 / 84 / 79`。
+- 内部六状态映射为 FE 三色灯：`introduced → green`、`in-progress → orange`、`planned/evaluate/rejected/insufficient → gray`；`insufficient` 额外标记「待核实」。
+- 领域卡不保存手工状态，数量从一级能力实时派生。
+- 详情页左侧双列能力地图；右侧 `Capability Identity`、`Responsibility & Boundary`、`Capability Composition`、`Industry & PAW Adoption` 四区。
+- 跨域关联按 Baseline 展开斜杠/范围简写，当前 277 项有效关联；非能力引用不伪造为 ID。
+- Commit 1 状态：**六域数据与代码完整性、kind 四类、跨域关联 277 项、详情页 UI、生态分组修正均已审查通过；导航与路由同步已实现；领域级导航子节点已补齐，已通过 ChatGPT 最终审查；FE 运行环境已恢复；代码提交已完成（`82209cf`），文档提交尚未完成。**
+
+### Three Commit Plan
+
+| Commit | 主题 | 当前状态 |
+|---|---|---|
+| Commit 1 | Infrastructure Refactor | Implemented; final nav review passed; code commit 82209cf; docs commit pending |
+| Commit 2 | Architecture Overview | 未开始；完整架构画布/动画待实施 |
+| Commit 3 | Ecosystem & Developer Infrastructure Details | 未开始；LangChain / LangGraph / Langfuse 深度能力映射待实施 |
+
 ## Web Application & Design System
 
 - React + TypeScript + Vite 三栏工作台；Application Shell 使用 FLEXOKI Base Primitive 派生的 Semantic Tokens、legacy aliases 与 Dark / Light Theme。Light Theme 仍为 provisional 色板。
 - 图标统一经 `apps/web/src/components/Icon.tsx` 输出（`lucide-react`），页面不直接引入图标库。
-- Infrastructure 区域区分两类页面：
-  - **Registry**：静态能力目录，状态为工程记录（evaluate / planned / in-progress / adopted / rejected），不调用运维 API。
-  - **Local Infrastructure Ops**：复用真实 `GET /api/v1/infrastructure/status` 与 Start / Stop / Restart API，展示真实 Colima / Docker / Compose / Langfuse 状态；操作需确认，不自动启动。
+- Infrastructure 区域区分不同职责的页面：
+  - **Core Engineering Capabilities**：六域 61 项能力的静态能力地图；状态来自 Baseline / 工程记录，不调用运维 API。
+  - **Ecosystem & Developer Infrastructure**：第三方框架、平台与 Agent 通信协议的定位、状态与边界。
+  - **Local Infrastructure Ops**：复用真实 `GET /api/v1/infrastructure/status` 与 `POST /api/v1/infrastructure/actions/{action}`（`action = start | stop | restart`），展示真实 Colima / Docker / Compose / Langfuse 状态；操作需确认，不自动启动。
 - 760px 下 Chat 作为 Overlay Drawer；940px 下隐藏 Context Panel；响应式与状态色已通过构建/规则检查与本地视觉抽查。
 - 当前限制：Light 色板未最终验收；FE 工作区仍包含未提交变更，实际提交状态以 Git 历史为准。阶段存档见 [FE Design System / Infrastructure](docs/archive/fe-design-system-infrastructure-v1.md)。
 
@@ -81,6 +118,8 @@ Project Archive 在当前 Workbench 中尚未形成独立的产品模块，也�
 
 - `docs/architecture/`、`docs/governance/`、`docs/roadmap/`：架构边界、工程治理与路线图；
 - `docs/implementation/`：实施记录、验收结论与阶段证据；
+- `docs/archive/`：阶段工程存档与索引，见 [Project Archive Index](docs/archive/README.md)；
+- [Infrastructure Commit 1 阶段存档](docs/archive/infrastructure-commit1-v1.md) 与 [施工日志](docs/implementation/infrastructure-commit1-construction-log-20261206.md)；
 - [功能历史](reports/FEATURE_HISTORY.md)：已纳入 Git 管理的正式项目功能历史；
 - `reports/` 下其他本地施工与审计记录：默认由 Git 忽略，不作为正式验收文档。
 
@@ -232,6 +271,11 @@ backups/                  本地备份（Git 忽略）
 统一入口：[docs/README.md](docs/README.md)
 
 - [工程上下文](PROJECT_CONTEXT.md)
+- [Infrastructure Commit 1 阶段存档](docs/archive/infrastructure-commit1-v1.md)
+- [Infrastructure Commit 1 施工日志](docs/implementation/infrastructure-commit1-construction-log-20261206.md)
+- [Project Archive Index](docs/archive/README.md)
+- Obsidian `80-Memory/六大核心工程能力 Baseline.md`（v1.0.1，仓库外权威 Baseline）
+- Obsidian `80-Memory/基础设施三个commit.md`（v2.0，仓库外设计文档）
 - [RAG Lab Dataset / Source 实施记录](docs/implementation/rag-lab-b2-dataset-source-closeout.md)
 - [Langfuse Observability Phase 1 验收归档](docs/implementation/langfuse-observability-phase-1.md)
 - [Langfuse 部署与使用说明](infra/langfuse/README.md)

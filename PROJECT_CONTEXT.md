@@ -29,6 +29,22 @@
 - **PENDING（提交/验证）**：FE 工作区尚未提交；`App.tsx`/`types.ts` 当前整体版本含 Personal Knowledge 变更，Stage B 不拆分/不暂存。阶段存档见 [FE Design System / Infrastructure](docs/archive/fe-design-system-infrastructure-v1.md)。
 - **DEFERRED / 限制**：Light 色板未最终验收；Vite chunk >500 kB 警告；Page WorkSession 截图因无 Page 数据未采集。
 
+## 00-D. 2026-12-06 Infrastructure Commit 1 状态
+
+- **CONFIRMED — Commit 1 六域能力体系已实现（当前工作区，未提交）**：六域 61 项一级能力、628 项二级能力接入 Web FE；数据源为 `apps/web/src/infrastructure/engineeringCapabilities.ts`，内容 i18n 为 `src/i18n/engineeringCapabilities.ts` 与 `src/i18n/engineeringUi.ts`。
+- **CONFIRMED — 数据核验**：状态 `introduced 1 / in-progress 15 / planned 27 / evaluate 10 / insufficient 8 / rejected 0`；策略 `core 43 / planned 9 / conditional 6 / optional 3 / excluded 0`；行业需求 `core-required 43 / foundational-engineering 12 / advanced-specialization 6`；证据 `expert-judgment × 61`，验证 `pending-sample × 61`。
+- **CONFIRMED — SubCapability.kind**：使用显式 `SUB_CAPABILITY_KINDS` 映射覆盖 609 个唯一名称；628 实例计数 `capability 448 / parameter 17 / concept 84 / technology 79`；未映射名称抛错，不再默认 capability。
+- **CONFIRMED — crossDomainLinks**：按 Baseline 展开斜杠/范围简写后共 277 项有效一级能力关联；本次恢复 80 项；非能力引用 12 处（9 个主题、10 个能力）未写入链接；2 处不确定引用未推断映射。
+- **CONFIRMED — 导航与 UI**：四个同级入口（Architecture Overview、Core Engineering Capabilities、Ecosystem & Developer Infrastructure、Local Operations）；「六大核心工程能力」下新增六个领域级子节点；六域 3×2 主页面；双栏详情四区；三色灯；legacy 八域路由归一；导航状态以当前 URL 为权威，生态分组普通路由不自动折叠。
+- **CONFIRMED — 验证**：`pnpm build` PASS；`check:i18n` 5/5；`check:engineering` 19/19；`check:rag-i18n` / `check:chat-commands` / `check:rag-polling` 均 3/3；`git diff --check` PASS；浏览器页面验证无运行时异常。
+- **CONFIRMED — 审查状态**：六域数据与代码完整性、kind 四类、crossDomainLinks 277 项、详情页 UI、生态分组修正已审查通过；导航与路由同步已实现；领域级导航补齐已实现，已通过 ChatGPT 最终审查；FE 运行环境已恢复。
+- **CONFIRMED — 代码提交**：Commit 1 code 已提交为 `82209cffae11920146a66476e679ed096d408d35`（message：`feat(infrastructure): deliver six-domain capability registry`）。
+- **PENDING — 文档提交**：6 份 Commit 1 文档尚未提交；文档提交后更新最终 hash。
+- **PENDING — Baseline 与后续 Commit**：Obsidian Baseline v1.0.1 仍标记 `ChatGPT final review pending`；Commit 2 Architecture Overview 完整画布未实施；Commit 3 第三方技术深度能力映射未实施。
+- **CONFIRMED — 领域级导航（2026-12-06 补齐）**：左侧「六大核心工程能力」下新增 LLM / Agent / Harness / RAG / Evaluation / Software Systems 六个领域子节点；直接刷新领域详情 URL 时基础设施与能力分组自动展开，当前领域节点选中；前进/后退一致；生态分组折叠保持规则不变。**PASSED — ChatGPT 最终审查。**
+- **存档**：[Infrastructure Commit 1 阶段存档](docs/archive/infrastructure-commit1-v1.md)、[施工日志](docs/implementation/infrastructure-commit1-construction-log-20261206.md)、[Project Archive Index](docs/archive/README.md)。
+- **边界**：以上为当前工作区事实，不代表 Git 已提交或 Baseline 已最终冻结。
+
 ## 00. RAG Lab 当前状态（2026-11-30，历史段落）
 
 - **CONFIRMED — M1-A 已完成**：Execution & Dossier Foundation、M05 Runtime/Worker、M06 Facade、M01 RAG API、RAG FE、Evidence State 已实现。M05 是唯一 Execution Runtime，不建立第二套任务系统。

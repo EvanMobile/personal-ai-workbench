@@ -1,6 +1,6 @@
 # Personal AI Workbench 文档索引
 
-**更新日期：** 2026-12-01
+**更新日期：** 2026-12-06
 **用途：** 本文档只做导航与权威入口说明，不替代各权威文档的正文。
 
 ## 1. 权威顺序
@@ -23,6 +23,8 @@ Owner 决策 / 已批准 ADR
 - [B2 Dataset / Source 正式验收记录](implementation/rag-lab-b2-dataset-source-closeout.md) — B2 核心 `PASS WITH WARNINGS`；M1-B 整体 `NOT READY`；B3 完整施工 `NOT READY`。
 - [Langfuse Observability Phase 1 验收归档](implementation/langfuse-observability-phase-1.md) — `ACCEPTED`；独立、按需启动的观测服务，不是 Workbench 运行依赖，不是 M05 Run 集成。
 - [Infrastructure Control v1](implementation/infrastructure-control-v1.md) — 已实现并验证；管理 Langfuse 与当前 Colima `default` Profile 生命周期，不迁移或重建数据。
+- [Infrastructure Commit 1 阶段存档](archive/infrastructure-commit1-v1.md) — 六域 61 项能力、628 项二级能力、状态/策略/跨域关联、导航与六域 UI；**Commit 1 已实现；领域级导航补充已通过最终审查；代码提交已完成（`82209cf`），文档提交未完成**。
+- [Infrastructure Commit 1 施工日志](implementation/infrastructure-commit1-construction-log-20261206.md) — 从基础设施导航到六域能力体系、kind/跨域关联修正、UI 与导航同步、运行恢复的时间线。
 - [RAG Lab 当前状态快照（2026-11-30）](implementation/rag-lab-current-status-2026-11-30.md) — 历史快照，保留其原始时间与状态；当前施工以更新的验收记录和 `PROJECT_CONTEXT.md` 为准。
 - [Claude Code Permission Policy](governance/claude-code-permission-policy.md) — 项目级权限策略、分层、验证与未解决问题。
 
@@ -40,6 +42,8 @@ Owner 决策 / 已批准 ADR
 - [七模块职责与依赖](architecture/module-responsibilities-and-dependencies.md)
 - [Personal Knowledge 对象生命周期](architecture/personal-knowledge-object-lifecycle.md)
 - [FE Design System / Infrastructure 阶段存档](archive/fe-design-system-infrastructure-v1.md) — Implemented / Verified（Build + FE checks + visual spot check）/ Commit pending
+- [Infrastructure Commit 1 阶段存档](archive/infrastructure-commit1-v1.md) — 六域能力地图、数据模型、导航与六域 UI；Commit 1 Implemented; final nav review passed; code commit 82209cf; docs commit pending
+- [Project Archive Index](archive/README.md) — 阶段存档索引与仓库外权威文档说明
 
 ## 5. 路线图
 
@@ -63,6 +67,12 @@ Owner 决策 / 已批准 ADR
 - [M1-A Round 3 API/Facade Plan](implementation/rag-lab-m1-a-round-3-api-facade-plan.md)
 - [M1-A i18n Audit](implementation/rag-lab-m1-a-r3.4.3-i18n-audit.md)
 - [Current Status Snapshot（2026-11-30，历史）](implementation/rag-lab-current-status-2026-11-30.md)
+
+### Infrastructure
+
+- [Infrastructure Commit 1 阶段存档](archive/infrastructure-commit1-v1.md)
+- [Infrastructure Commit 1 施工日志](implementation/infrastructure-commit1-construction-log-20261206.md)
+- [FE Design System / Infrastructure 阶段存档](archive/fe-design-system-infrastructure-v1.md)
 
 ### Observability
 
