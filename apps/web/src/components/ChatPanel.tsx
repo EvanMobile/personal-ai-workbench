@@ -283,7 +283,7 @@ export function ChatPanel({
       <header className="chat-head">
         <div className="chat-head-title">
           <span className="chat-avatar">
-            <Icon name="sparkles" size={13} />
+            <Icon name="assistant" size={13} />
           </span>
           <div>
             <MicroLabel>{t('chat.title')}</MicroLabel>
@@ -442,7 +442,7 @@ export function ChatPanel({
                     )
                   }
                 >
-                  <Icon name="sparkles" size={10} />
+                  <Icon name="assistant" size={10} />
                   <span>{localizedSuggestion(suggestion, t).title}</span>
                 </button>
               ))}

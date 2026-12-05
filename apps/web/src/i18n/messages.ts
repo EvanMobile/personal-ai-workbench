@@ -1,4 +1,12 @@
+import {
+  engineeringCapabilitiesEn,
+  engineeringCapabilitiesZh,
+} from './engineeringCapabilities.ts'
+import { engineeringUiEn, engineeringUiZh } from './engineeringUi.ts'
+
 export const zhCN = {
+  ...engineeringCapabilitiesZh,
+  ...engineeringUiZh,
   'language.label': '切换语言',
   'language.zh': '中文',
   'language.en': 'EN',
@@ -142,8 +150,18 @@ export const zhCN = {
   'nav.infrastructure': '基础设施',
   'nav.localInfrastructure': '本地运维',
   'nav.langfuse': 'Langfuse',
+  'nav.architectureOverview': '架构概览',
+  'nav.coreCapabilities': '六大核心工程能力',
+  'nav.ecosystemInfrastructure': '生态与开发基础设施',
+  'nav.thirdPartyPlatforms': '第三方框架与平台',
+  'nav.agentProtocols': 'Agent 通信协议',
+  'nav.a2a': 'A2A',
   'nav.expandInfrastructure': '展开基础设施',
   'nav.collapseInfrastructure': '收起基础设施',
+  'nav.expandEcosystem': '展开生态与开发基础设施',
+  'nav.collapseEcosystem': '收起生态与开发基础设施',
+  'nav.expandCoreCapabilities': '展开六大核心工程能力',
+  'nav.collapseCoreCapabilities': '收起六大核心工程能力',
   'tabs.infrastructure': '基础设施',
   'tabs.localInfrastructure': '本地基础设施',
   'infrastructure.eyebrow': '基础设施 / Langfuse',
@@ -219,9 +237,19 @@ export const zhCN = {
   'infrastructure.localOps.description': '按需管理 Langfuse 的 Colima / Docker / Compose 本地生命周期；状态来自真实后端 API。',
   'infrastructure.localOps.liveIndicator': '真实状态 · 自动刷新',
   'infrastructure.localOps.registryHint': '能力目录为静态信息，不调用运维 API。',
-  'infrastructure.localOps.openRegistry': '查看能力目录',
+  'infrastructure.localOps.openRegistry': '查看核心工程能力',
   'infrastructure.localOps.requestAccepted': '运维请求已提交，状态将自动刷新。',
   'infrastructure.localOps.noContainers': '未检测到 Compose 容器。',
+  'infrastructure.localOps.deploymentTitle': '部署与运行环境',
+  'infrastructure.localOps.deploymentNote': '以下说明与上方真实状态相互独立。',
+  'infrastructure.localOps.runtimeStack':
+    '本地运行时由 Colima VM、Docker Engine 与 Docker Compose 组成；状态来自 Backend 实际检测。',
+  'infrastructure.localOps.runtimeDockerHost':
+    'Backend 通过显式 DOCKER_HOST 指向当前 Colima default Profile 的 Docker Socket；Frontend 不直接访问 Docker。',
+  'infrastructure.localOps.runtimeData':
+    'Stop / Restart 保留 Langfuse 命名卷，不执行 docker compose down -v。',
+  'infrastructure.localOps.runtimeBoundary':
+    '仅管理 Langfuse 及其依赖栈，不是通用 Docker 管理平台。',
   'infrastructure.stage.STARTING_COLIMA': '启动 Colima',
   'infrastructure.stage.WAITING_DOCKER': '等待 Docker',
   'infrastructure.stage.STARTING_LANGFUSE': '启动 Langfuse',
@@ -885,36 +913,71 @@ export const zhCN = {
   'theme.light': '浅色主题',
   'theme.lightProvisional': '浅色主题（临时色板，待完整 FLEXOKI 色阶验证）',
 
-  'nav.infrastructureOverview': '概览',
   'nav.langchain': 'LangChain',
   'nav.langgraph': 'LangGraph',
-  'nav.mcpAdapters': 'MCP Adapters',
-  'nav.deployment': 'Deployment',
+  'nav.mcpAdapters': 'MCP',
 
-  'infrastructure.registry.eyebrow': '基础设施 / 注册表',
-  'infrastructure.registry.title': 'AI Engineering Foundation Registry',
-  'infrastructure.registry.description':
-    '记录项目引入的基础设施、能力范围与工程推进阶段。状态由维护者人工更新，不是实时运行监控。',
+  'infrastructure.architecture.eyebrow': '基础设施 / 架构概览',
+  'infrastructure.architecture.title': '架构概览',
+  'infrastructure.architecture.description':
+    '以工程视角组织 Workbench 的核心能力、生态组件与本地运维。',
+  'infrastructure.architecture.capabilitiesTitle': '核心工程能力',
+  'infrastructure.architecture.capabilitiesBody':
+    '按工程领域查看文档处理、模型、检索、Agent 与组合编排等能力。',
+  'infrastructure.architecture.capabilitiesMeta': '共 {count} 个工程领域',
+  'infrastructure.architecture.ecosystemTitle': '生态与开发基础设施',
+  'infrastructure.architecture.ecosystemBody':
+    '查看第三方框架、平台与 Agent 通信协议的定位、状态和边界。',
+  'infrastructure.architecture.ecosystemMeta': '共 {count} 个生态条目',
+  'infrastructure.architecture.localOpsTitle': '本地运维',
+  'infrastructure.architecture.localOpsBody':
+    '管理 Langfuse 的 Colima / Docker / Compose 生命周期，并查看真实运行状态。',
+  'infrastructure.architecture.localOpsMeta': '真实状态 · 自动刷新',
+  'infrastructure.architecture.open': '打开',
+  'infrastructure.architecture.diagramPending':
+    '架构全景图将在后续更新中补充。',
+
+  'infrastructure.capabilities.eyebrow': '基础设施 / 核心工程能力',
+  'infrastructure.capabilities.title': '核心工程能力',
+  'infrastructure.capabilities.description':
+    '按工程领域组织的核心能力与真实采用状态；状态精确到主能力项。',
+  'infrastructure.capabilities.open': '查看能力详情',
+  'infrastructure.capabilities.back': '返回核心工程能力',
+  'infrastructure.capabilities.composition': '能力构成',
+  'infrastructure.capabilities.compositionDescription':
+    '该领域当前涉及的具体技术与组件；能力状态以上方主能力项为准。',
+  'infrastructure.capabilities.evidence': '依据',
+  'infrastructure.capabilities.statusNote':
+    '状态来自静态工程记录，不代表运行时健康。',
+  'infrastructure.capabilities.unknownTitle': '未找到能力领域',
+  'infrastructure.capabilities.unknownBody': '该工程领域不存在或已被移除。',
+  'infrastructure.capabilities.unknownAction': '返回核心工程能力',
+
+  'infrastructure.ecosystem.eyebrow': '基础设施 / 生态与开发基础设施',
+  'infrastructure.ecosystem.title': '生态与开发基础设施',
+  'infrastructure.ecosystem.description':
+    '记录第三方框架、平台与 Agent 通信协议的定位、采用状态和边界。',
+  'infrastructure.ecosystem.thirdPartyTitle': '第三方框架与平台',
+  'infrastructure.ecosystem.thirdPartyDescription':
+    '面向 LLM 应用、Agent 编排与可观测性的外部框架和平台。',
+  'infrastructure.ecosystem.protocolTitle': 'Agent 通信协议',
+  'infrastructure.ecosystem.protocolDescription':
+    '连接模型、工具与 Agent 的开放通信协议。',
+  'infrastructure.ecosystem.groupLabel': '所属分组',
+  'infrastructure.ecosystem.back': '返回生态与开发基础设施',
+  'infrastructure.detail.capabilityGridPending':
+    '能力点灯卡片网格将在后续更新中补充。',
+
   'infrastructure.registry.statusLegend': '状态图例',
-  'infrastructure.registry.coreTitle': 'Core Capability Domains',
-  'infrastructure.registry.coreDescription':
-    'Workbench 关注的核心工程能力域；状态按能力独立维护。',
-  'infrastructure.registry.ecosystemTitle': 'Ecosystem & Developer Infrastructure',
-  'infrastructure.registry.ecosystemDescription':
-    '与核心能力域分开记录的生态工具与开发基础设施。',
-  'infrastructure.registry.manualNote':
-    'Registry 状态来自静态工程记录，不读取容器健康、不探测 API、不控制服务生命周期。',
   'infrastructure.registry.langSmithNote':
-    'LangSmith 明确不采用，不作为推荐或计划引入的基础设施；Observability 方向采用 LangFuse。',
+    'LangSmith 明确不采用，不作为推荐或计划引入的基础设施；Observability 方向采用 Langfuse。',
   'infrastructure.registry.viewDetail': '查看详情',
   'infrastructure.registry.docs': '官方文档',
   'infrastructure.registry.openLocal': '打开本地 UI',
-  'infrastructure.registry.backToOverview': '返回 Overview',
-  'infrastructure.registry.capabilities': '能力模块',
   'infrastructure.registry.notes': '边界与说明',
-  'infrastructure.registry.unknownTitle': '未找到基础设施详情',
-  'infrastructure.registry.unknownBody': '该 Registry 条目不存在或已被移除。',
-  'infrastructure.registry.unknownAction': '返回 Overview',
+  'infrastructure.registry.unknownTitle': '未找到生态条目',
+  'infrastructure.registry.unknownBody': '该条目不存在或已被移除。',
+  'infrastructure.registry.unknownAction': '返回生态与开发基础设施',
   'infrastructure.registry.status.evaluate': '待评估',
   'infrastructure.registry.status.planned': '计划中',
   'infrastructure.registry.status.inProgress': '执行中',
@@ -923,6 +986,7 @@ export const zhCN = {
 
   'infrastructure.domain.documentProcessing.title': 'Document Processing',
   'infrastructure.domain.documentProcessing.subtitle': '文档处理',
+  'infrastructure.domain.documentProcessing.summary': '文档解析、统一中间表示与文本切分。',
   'infrastructure.domain.documentProcessing.documentLoaders': 'Document Loaders',
   'infrastructure.domain.documentProcessing.textSplitters': 'Text Splitters',
   'infrastructure.domain.documentProcessing.documentTransformers': 'Document Transformers',
@@ -930,6 +994,7 @@ export const zhCN = {
 
   'infrastructure.domain.models.title': 'Models',
   'infrastructure.domain.models.subtitle': '模型',
+  'infrastructure.domain.models.summary': '本地规则 Provider 与外部模型接入方向。',
   'infrastructure.domain.models.chatModels': 'Chat Models',
   'infrastructure.domain.models.llms': 'LLMs',
   'infrastructure.domain.models.embeddingModels': 'Embedding Models',
@@ -937,6 +1002,7 @@ export const zhCN = {
 
   'infrastructure.domain.vectorStores.title': 'Vector Stores',
   'infrastructure.domain.vectorStores.subtitle': '向量存储',
+  'infrastructure.domain.vectorStores.summary': '关系数据库与向量存储的选型与演进。',
   'infrastructure.domain.vectorStores.vectorStoreInterfaces': 'Vector Store Interfaces',
   'infrastructure.domain.vectorStores.similaritySearch': 'Similarity Search',
   'infrastructure.domain.vectorStores.metadataFiltering': 'Metadata Filtering',
@@ -944,6 +1010,7 @@ export const zhCN = {
 
   'infrastructure.domain.retrievers.title': 'Retrievers',
   'infrastructure.domain.retrievers.subtitle': '检索器',
+  'infrastructure.domain.retrievers.summary': '语义检索、关键词检索与混合排序。',
   'infrastructure.domain.retrievers.vectorRetrievers': 'Vector Retrievers',
   'infrastructure.domain.retrievers.multiQueryRetrieval': 'Multi-Query Retrieval',
   'infrastructure.domain.retrievers.hybridRetrievalPatterns': 'Hybrid Retrieval Patterns',
@@ -951,6 +1018,7 @@ export const zhCN = {
 
   'infrastructure.domain.tools.title': 'Tools',
   'infrastructure.domain.tools.subtitle': '工具',
+  'infrastructure.domain.tools.summary': '工具调用协议与外部能力集成。',
   'infrastructure.domain.tools.toolInterfaces': 'Tool Interfaces',
   'infrastructure.domain.tools.toolCalling': 'Tool Calling',
   'infrastructure.domain.tools.toolkits': 'Toolkits',
@@ -958,6 +1026,7 @@ export const zhCN = {
 
   'infrastructure.domain.agents.title': 'Agents',
   'infrastructure.domain.agents.subtitle': '智能体',
+  'infrastructure.domain.agents.summary': '执行运行时与多步骤 Agent 编排。',
   'infrastructure.domain.agents.agentCreation': 'Agent Creation',
   'infrastructure.domain.agents.toolExecutionLoop': 'Tool Execution Loop',
   'infrastructure.domain.agents.agentState': 'Agent State',
@@ -965,6 +1034,7 @@ export const zhCN = {
 
   'infrastructure.domain.composition.title': 'Composition',
   'infrastructure.domain.composition.subtitle': '组合编排',
+  'infrastructure.domain.composition.summary': '任务管线、提示构建与结构化输出。',
   'infrastructure.domain.composition.runnables': 'Runnables',
   'infrastructure.domain.composition.promptTemplates': 'Prompt Templates',
   'infrastructure.domain.composition.outputParsers': 'Output Parsers',
@@ -973,16 +1043,57 @@ export const zhCN = {
 
   'infrastructure.domain.memoryContext.title': 'Memory & Context',
   'infrastructure.domain.memoryContext.subtitle': '记忆与上下文',
+  'infrastructure.domain.memoryContext.summary': '会话历史、上下文组装与记忆管理。',
   'infrastructure.domain.memoryContext.messageHistory': 'Message History',
   'infrastructure.domain.memoryContext.shortTermState': 'Short-term State',
   'infrastructure.domain.memoryContext.longTermMemoryIntegrations': 'Long-term Memory Integrations',
   'infrastructure.domain.memoryContext.contextManagement': 'Context Management',
 
+  'infrastructure.domain.documentProcessing.txtparser.description': '严格 UTF-8 的 TXT 解析器，产出统一的文档中间表示。',
+  'infrastructure.domain.documentProcessing.canonicaldocument.description': '统一的 Document / Page / Block 中间表示，供解析与切分共享。',
+  'infrastructure.domain.documentProcessing.nativefixedchunker.description': '按字符长度固定窗口切分文本，支持窗口重叠。',
+  'infrastructure.domain.documentProcessing.tiktoken.description': '基于 BPE 的 Token 计数方案，用于精确控制文本长度。',
+  'infrastructure.domain.documentProcessing.langchainsplitters.description': 'LangChain 提供的文本切分器集合。',
+  'infrastructure.domain.documentProcessing.pymupdf.description': 'PDF 解析与页面内容提取库。',
+  'infrastructure.domain.models.localruleprovider.description': '本地规则摘要 Provider，不调用外部模型。',
+  'infrastructure.domain.models.openai.description': 'OpenAI 模型接入方案，用于生成与对话能力。',
+  'infrastructure.domain.models.anthropic.description': 'Anthropic Claude 模型接入方案。',
+  'infrastructure.domain.models.deepseek.description': 'DeepSeek 模型接入方向。',
+  'infrastructure.domain.models.embeddingproviders.description': '为向量检索提供文本向量化的模型服务。',
+  'infrastructure.domain.vectorStores.postgresql.description': 'Workbench 主关系数据库，承载业务数据与运行状态。',
+  'infrastructure.domain.vectorStores.pgvector.description': 'PostgreSQL 的向量扩展，为 RAG 检索提供向量存储。',
+  'infrastructure.domain.vectorStores.milvus.description': '独立的向量数据库候选方案。',
+  'infrastructure.domain.vectorStores.qdrant.description': '独立的向量数据库候选方案。',
+  'infrastructure.domain.retrievers.denseretrieval.description': '基于向量相似度的语义检索。',
+  'infrastructure.domain.retrievers.bm25.description': '基于关键词相关性的稀疏检索。',
+  'infrastructure.domain.retrievers.hybridsearch.description': '融合向量与关键词结果的检索策略。',
+  'infrastructure.domain.retrievers.multiquery.description': '生成多个查询并合并结果的检索策略。',
+  'infrastructure.domain.retrievers.reranking.description': '对候选检索结果进行二次排序。',
+  'infrastructure.domain.tools.mcpprotocol.description': '连接外部工具与上下文资源的开放协议。',
+  'infrastructure.domain.tools.functioncalling.description': '模型按结构化参数调用函数的能力。',
+  'infrastructure.domain.tools.toolcallingloop.description': 'Agent 调用工具、读取结果并继续执行的循环。',
+  'infrastructure.domain.tools.externalapitools.description': '将外部 API 封装为可调用工具的集成方式。',
+  'infrastructure.domain.tools.toolkits.description': '按场景组合的一组工具。',
+  'infrastructure.domain.agents.m05runtime.description': '统一的 Run / Step / Job 执行运行时。',
+  'infrastructure.domain.agents.langgraph.description': '面向有状态多步骤 Agent 的编排框架。',
+  'infrastructure.domain.agents.agentstate.description': '保存 Agent 执行过程与会话状态。',
+  'infrastructure.domain.agents.middleware.description': '在 Agent 执行链路中插入横切逻辑。',
+  'infrastructure.domain.agents.toolexecutionloop.description': 'Agent 循环调用工具直至任务完成。',
+  'infrastructure.domain.composition.m05jobpipeline.description': '以 Run / Step / Job 组织可重试任务。',
+  'infrastructure.domain.composition.promptbuilder.description': '构建并版本化系统提示与用户提示。',
+  'infrastructure.domain.composition.pydanticschemas.description': '用于 API 与解析契约的数据校验。',
+  'infrastructure.domain.composition.langchainrunnables.description': 'LangChain 的可组合执行单元。',
+  'infrastructure.domain.composition.streamingoutput.description': '逐步返回模型生成的内容。',
+  'infrastructure.domain.memoryContext.conversationhistory.description': '持久化保存会话与消息记录。',
+  'infrastructure.domain.memoryContext.promptcontext.description': '把来源信息与原文组装为模型上下文。',
+  'infrastructure.domain.memoryContext.worksessiondrafts.description': '保存页面编辑过程中的临时草稿。',
+  'infrastructure.domain.memoryContext.longtermmemory.description': '跨会话保存与检索长期记忆。',
+  'infrastructure.domain.memoryContext.contextwindow.description': '管理模型上下文长度与裁剪策略。',
   'infrastructure.ecosystem.langchain.title': 'LangChain',
   'infrastructure.ecosystem.langchain.kind': '框架',
   'infrastructure.ecosystem.langchain.summary':
     '可组合 LLM 应用框架；M2 设计计划引入 text-splitters Provider，但依赖尚未批准或安装。',
-  'infrastructure.ecosystem.langfuse.title': 'LangFuse',
+  'infrastructure.ecosystem.langfuse.title': 'Langfuse',
   'infrastructure.ecosystem.langfuse.kind': '可观测性',
   'infrastructure.ecosystem.langfuse.summary':
     'Observability Phase 1 已验收：独立、按需的观测基础设施，不是 Workbench 执行运行时。',
@@ -990,14 +1101,14 @@ export const zhCN = {
   'infrastructure.ecosystem.langgraph.kind': '智能体框架',
   'infrastructure.ecosystem.langgraph.summary':
     '多智能体工作流方向，当前仅为 PROPOSED，没有依赖或实现。',
-  'infrastructure.ecosystem.mcpAdapters.title': 'MCP Adapters',
-  'infrastructure.ecosystem.mcpAdapters.kind': '协议集成',
+  'infrastructure.ecosystem.mcpAdapters.title': 'MCP',
+  'infrastructure.ecosystem.mcpAdapters.kind': 'Agent 通信协议',
   'infrastructure.ecosystem.mcpAdapters.summary':
-    'MCP 适配器尚未实现；当前仅存在 Provider Guard 中的关键词约束。',
-  'infrastructure.ecosystem.deployment.title': 'Deployment',
-  'infrastructure.ecosystem.deployment.kind': '本地运行时',
-  'infrastructure.ecosystem.deployment.summary':
-    '当前仅覆盖 LangFuse 使用的本地 Docker / Colima / Compose 部署基础。',
+    '模型上下文协议；当前仅存在 Provider Guard 中的关键词约束，未引入 MCP 依赖。',
+  'infrastructure.ecosystem.a2a.title': 'A2A',
+  'infrastructure.ecosystem.a2a.kind': 'Agent 通信协议',
+  'infrastructure.ecosystem.a2a.summary':
+    '面向 Agent 间协作的开放协议方向；当前未引入依赖或实现。',
 
   'infrastructure.detail.langchain.summary':
     'LangChain 是可组合 LLM 应用框架。Workbench M2 设计计划使用其 text-splitters Provider；依赖未批准、未安装，当前状态为计划中。',
@@ -1018,11 +1129,11 @@ export const zhCN = {
   'infrastructure.detail.mcpAdapters.summary':
     'MCP 适配器尚未实现；当前仅存在 Provider Guard 中的关键词约束。',
   'infrastructure.detail.mcpAdapters.note':
-    '未引入 Adapter、API、依赖或运行时配置。',
-  'infrastructure.detail.deployment.summary':
-    '当前仅覆盖 LangFuse 使用的本地 Docker / Colima / Compose 部署基础。',
-  'infrastructure.detail.deployment.note':
-    '不是通用部署平台，也不是运行时健康监控。',
+    '未引入 MCP Adapter、API、依赖或运行时配置。',
+  'infrastructure.detail.a2a.summary':
+    'Agent2Agent（A2A）是面向 Agent 间协作的开放协议；当前仅作为生态方向记录，未引入依赖或实现。',
+  'infrastructure.detail.a2a.note':
+    '未引入 A2A Adapter、API、依赖或运行时配置。',
 
   'tabs.noWorkSessions': '暂无工作现场',
   'workSession.closeUnavailable': '当前工作现场尚不具备安全关闭能力。',
@@ -1031,6 +1142,8 @@ export const zhCN = {
 export type MessageKey = keyof typeof zhCN
 
 export const enUS: Record<MessageKey, string> = {
+  ...engineeringCapabilitiesEn,
+  ...engineeringUiEn,
   'language.label': 'Switch language',
   'language.zh': '中文',
   'language.en': 'EN',
@@ -1172,10 +1285,20 @@ export const enUS: Record<MessageKey, string> = {
   'nav.expandWiki': 'Expand Personal LLM Wiki',
   'nav.checkApi': 'Check API connection',
   'nav.infrastructure': 'Infrastructure',
-  'nav.localInfrastructure': 'Local Ops',
+  'nav.localInfrastructure': 'Local Operations',
   'nav.langfuse': 'Langfuse',
+  'nav.architectureOverview': 'Architecture Overview',
+  'nav.coreCapabilities': 'Core Engineering Capabilities',
+  'nav.ecosystemInfrastructure': 'Ecosystem & Developer Infrastructure',
+  'nav.thirdPartyPlatforms': 'Third-party Frameworks & Platforms',
+  'nav.agentProtocols': 'Agent Communication Protocols',
+  'nav.a2a': 'A2A',
   'nav.expandInfrastructure': 'Expand infrastructure',
   'nav.collapseInfrastructure': 'Collapse infrastructure',
+  'nav.expandEcosystem': 'Expand ecosystem & developer infrastructure',
+  'nav.collapseEcosystem': 'Collapse ecosystem & developer infrastructure',
+  'nav.expandCoreCapabilities': 'Expand Core Engineering Capabilities',
+  'nav.collapseCoreCapabilities': 'Collapse Core Engineering Capabilities',
   'tabs.infrastructure': 'Infrastructure',
   'tabs.localInfrastructure': 'Local Infrastructure',
   'infrastructure.eyebrow': 'Infrastructure / Langfuse',
@@ -1251,9 +1374,19 @@ export const enUS: Record<MessageKey, string> = {
   'infrastructure.localOps.description': 'Manage the on-demand Colima / Docker / Compose lifecycle for Langfuse; status comes from the real backend API.',
   'infrastructure.localOps.liveIndicator': 'Live status · auto refresh',
   'infrastructure.localOps.registryHint': 'The capability registry is static and never calls ops APIs.',
-  'infrastructure.localOps.openRegistry': 'View capability registry',
+  'infrastructure.localOps.openRegistry': 'View core engineering capabilities',
   'infrastructure.localOps.requestAccepted': 'Ops request submitted; status will refresh automatically.',
   'infrastructure.localOps.noContainers': 'No Compose containers detected.',
+  'infrastructure.localOps.deploymentTitle': 'Deployment & runtime environment',
+  'infrastructure.localOps.deploymentNote': 'These notes are independent of the live status above.',
+  'infrastructure.localOps.runtimeStack':
+    'The local runtime consists of a Colima VM, Docker Engine, and Docker Compose; status comes from real backend checks.',
+  'infrastructure.localOps.runtimeDockerHost':
+    'The backend points an explicit DOCKER_HOST at the current Colima default-profile Docker socket; the frontend never accesses Docker directly.',
+  'infrastructure.localOps.runtimeData':
+    'Stop / Restart preserves Langfuse named volumes and never runs docker compose down -v.',
+  'infrastructure.localOps.runtimeBoundary':
+    'Only the Langfuse stack is managed; this is not a general Docker management platform.',
   'infrastructure.stage.STARTING_COLIMA': 'Starting Colima',
   'infrastructure.stage.WAITING_DOCKER': 'Waiting for Docker',
   'infrastructure.stage.STARTING_LANGFUSE': 'Starting Langfuse',
@@ -1917,36 +2050,71 @@ export const enUS: Record<MessageKey, string> = {
   'theme.light': 'Light theme',
   'theme.lightProvisional': 'Light theme (provisional palette pending full FLEXOKI validation).',
 
-  'nav.infrastructureOverview': 'Overview',
   'nav.langchain': 'LangChain',
   'nav.langgraph': 'LangGraph',
-  'nav.mcpAdapters': 'MCP Adapters',
-  'nav.deployment': 'Deployment',
+  'nav.mcpAdapters': 'MCP',
 
-  'infrastructure.registry.eyebrow': 'Infrastructure / Registry',
-  'infrastructure.registry.title': 'AI Engineering Foundation Registry',
-  'infrastructure.registry.description':
-    'Records the infrastructure the project has adopted, the capability scope, and the engineering stage. Status is maintained manually; it is not live monitoring.',
+  'infrastructure.architecture.eyebrow': 'Infrastructure / Architecture Overview',
+  'infrastructure.architecture.title': 'Architecture Overview',
+  'infrastructure.architecture.description':
+    'Organizes the Workbench core capabilities, ecosystem components, and local operations from an engineering perspective.',
+  'infrastructure.architecture.capabilitiesTitle': 'Core Engineering Capabilities',
+  'infrastructure.architecture.capabilitiesBody':
+    'Explore document processing, models, retrieval, agents, composition, and related capabilities by engineering domain.',
+  'infrastructure.architecture.capabilitiesMeta': '{count} engineering domains',
+  'infrastructure.architecture.ecosystemTitle': 'Ecosystem & Developer Infrastructure',
+  'infrastructure.architecture.ecosystemBody':
+    'Review the positioning, status, and boundaries of third-party frameworks, platforms, and agent communication protocols.',
+  'infrastructure.architecture.ecosystemMeta': '{count} ecosystem entries',
+  'infrastructure.architecture.localOpsTitle': 'Local Ops',
+  'infrastructure.architecture.localOpsBody':
+    'Manage the Colima / Docker / Compose lifecycle for Langfuse and inspect the real runtime status.',
+  'infrastructure.architecture.localOpsMeta': 'Live status · auto refresh',
+  'infrastructure.architecture.open': 'Open',
+  'infrastructure.architecture.diagramPending':
+    'The full architecture map will be added in a later update.',
+
+  'infrastructure.capabilities.eyebrow': 'Infrastructure / Core Engineering Capabilities',
+  'infrastructure.capabilities.title': 'Core Engineering Capabilities',
+  'infrastructure.capabilities.description':
+    'Core capabilities and real adoption status organized by engineering domain; status stays at the main capability item level.',
+  'infrastructure.capabilities.open': 'View capability details',
+  'infrastructure.capabilities.back': 'Back to core capabilities',
+  'infrastructure.capabilities.composition': 'Capability composition',
+  'infrastructure.capabilities.compositionDescription':
+    'Concrete technologies and components involved in this domain; the domain status above is authoritative.',
+  'infrastructure.capabilities.evidence': 'Evidence',
+  'infrastructure.capabilities.statusNote':
+    'Status comes from static engineering records, not runtime health.',
+  'infrastructure.capabilities.unknownTitle': 'Capability domain not found',
+  'infrastructure.capabilities.unknownBody': 'This engineering domain does not exist or has been removed.',
+  'infrastructure.capabilities.unknownAction': 'Back to core capabilities',
+
+  'infrastructure.ecosystem.eyebrow': 'Infrastructure / Ecosystem & Developer Infrastructure',
+  'infrastructure.ecosystem.title': 'Ecosystem & Developer Infrastructure',
+  'infrastructure.ecosystem.description':
+    'Records the positioning, adoption status, and boundaries of third-party frameworks, platforms, and agent communication protocols.',
+  'infrastructure.ecosystem.thirdPartyTitle': 'Third-party Frameworks & Platforms',
+  'infrastructure.ecosystem.thirdPartyDescription':
+    'External frameworks and platforms for LLM applications, agent orchestration, and observability.',
+  'infrastructure.ecosystem.protocolTitle': 'Agent Communication Protocols',
+  'infrastructure.ecosystem.protocolDescription':
+    'Open communication protocols connecting models, tools, and agents.',
+  'infrastructure.ecosystem.groupLabel': 'Group',
+  'infrastructure.ecosystem.back': 'Back to ecosystem & developer infrastructure',
+  'infrastructure.detail.capabilityGridPending':
+    'The capability point-grid will be added in a later update.',
+
   'infrastructure.registry.statusLegend': 'Status legend',
-  'infrastructure.registry.coreTitle': 'Core Capability Domains',
-  'infrastructure.registry.coreDescription':
-    'Core engineering capability domains tracked by the Workbench; each capability keeps its own status.',
-  'infrastructure.registry.ecosystemTitle': 'Ecosystem & Developer Infrastructure',
-  'infrastructure.registry.ecosystemDescription':
-    'Ecosystem tooling and developer infrastructure tracked separately from the core domains.',
-  'infrastructure.registry.manualNote':
-    'Registry status comes from static engineering records. It does not read container health, probe APIs, or control service lifecycle.',
   'infrastructure.registry.langSmithNote':
-    'LangSmith is explicitly rejected and is not a recommended or planned infrastructure item. LangFuse is the selected observability direction.',
+    'LangSmith is explicitly rejected and is not a recommended or planned infrastructure item. Langfuse is the selected observability direction.',
   'infrastructure.registry.viewDetail': 'View detail',
   'infrastructure.registry.docs': 'Official docs',
   'infrastructure.registry.openLocal': 'Open local UI',
-  'infrastructure.registry.backToOverview': 'Back to overview',
-  'infrastructure.registry.capabilities': 'Capability modules',
   'infrastructure.registry.notes': 'Scope and notes',
-  'infrastructure.registry.unknownTitle': 'Infrastructure detail not found',
-  'infrastructure.registry.unknownBody': 'This registry entry does not exist or has been removed.',
-  'infrastructure.registry.unknownAction': 'Back to overview',
+  'infrastructure.registry.unknownTitle': 'Ecosystem entry not found',
+  'infrastructure.registry.unknownBody': 'This entry does not exist or has been removed.',
+  'infrastructure.registry.unknownAction': 'Back to ecosystem & developer infrastructure',
   'infrastructure.registry.status.evaluate': 'Evaluate',
   'infrastructure.registry.status.planned': 'Planned',
   'infrastructure.registry.status.inProgress': 'In progress',
@@ -1955,6 +2123,8 @@ export const enUS: Record<MessageKey, string> = {
 
   'infrastructure.domain.documentProcessing.title': 'Document Processing',
   'infrastructure.domain.documentProcessing.subtitle': 'Document processing',
+  'infrastructure.domain.documentProcessing.summary':
+    'Document parsing, a canonical intermediate representation, and text splitting.',
   'infrastructure.domain.documentProcessing.documentLoaders': 'Document Loaders',
   'infrastructure.domain.documentProcessing.textSplitters': 'Text Splitters',
   'infrastructure.domain.documentProcessing.documentTransformers': 'Document Transformers',
@@ -1962,6 +2132,8 @@ export const enUS: Record<MessageKey, string> = {
 
   'infrastructure.domain.models.title': 'Models',
   'infrastructure.domain.models.subtitle': 'Models',
+  'infrastructure.domain.models.summary':
+    'Local rule provider and external model integration directions.',
   'infrastructure.domain.models.chatModels': 'Chat Models',
   'infrastructure.domain.models.llms': 'LLMs',
   'infrastructure.domain.models.embeddingModels': 'Embedding Models',
@@ -1969,6 +2141,8 @@ export const enUS: Record<MessageKey, string> = {
 
   'infrastructure.domain.vectorStores.title': 'Vector Stores',
   'infrastructure.domain.vectorStores.subtitle': 'Vector stores',
+  'infrastructure.domain.vectorStores.summary':
+    'Selection and evolution of relational and vector stores.',
   'infrastructure.domain.vectorStores.vectorStoreInterfaces': 'Vector Store Interfaces',
   'infrastructure.domain.vectorStores.similaritySearch': 'Similarity Search',
   'infrastructure.domain.vectorStores.metadataFiltering': 'Metadata Filtering',
@@ -1976,6 +2150,8 @@ export const enUS: Record<MessageKey, string> = {
 
   'infrastructure.domain.retrievers.title': 'Retrievers',
   'infrastructure.domain.retrievers.subtitle': 'Retrievers',
+  'infrastructure.domain.retrievers.summary':
+    'Semantic retrieval, keyword retrieval, and hybrid ranking.',
   'infrastructure.domain.retrievers.vectorRetrievers': 'Vector Retrievers',
   'infrastructure.domain.retrievers.multiQueryRetrieval': 'Multi-Query Retrieval',
   'infrastructure.domain.retrievers.hybridRetrievalPatterns': 'Hybrid Retrieval Patterns',
@@ -1983,6 +2159,8 @@ export const enUS: Record<MessageKey, string> = {
 
   'infrastructure.domain.tools.title': 'Tools',
   'infrastructure.domain.tools.subtitle': 'Tools',
+  'infrastructure.domain.tools.summary':
+    'Tool-calling protocols and external capability integration.',
   'infrastructure.domain.tools.toolInterfaces': 'Tool Interfaces',
   'infrastructure.domain.tools.toolCalling': 'Tool Calling',
   'infrastructure.domain.tools.toolkits': 'Toolkits',
@@ -1990,6 +2168,8 @@ export const enUS: Record<MessageKey, string> = {
 
   'infrastructure.domain.agents.title': 'Agents',
   'infrastructure.domain.agents.subtitle': 'Agents',
+  'infrastructure.domain.agents.summary':
+    'Execution runtime and multi-step agent orchestration.',
   'infrastructure.domain.agents.agentCreation': 'Agent Creation',
   'infrastructure.domain.agents.toolExecutionLoop': 'Tool Execution Loop',
   'infrastructure.domain.agents.agentState': 'Agent State',
@@ -1997,6 +2177,8 @@ export const enUS: Record<MessageKey, string> = {
 
   'infrastructure.domain.composition.title': 'Composition',
   'infrastructure.domain.composition.subtitle': 'Composition',
+  'infrastructure.domain.composition.summary':
+    'Task pipelines, prompt construction, and structured output.',
   'infrastructure.domain.composition.runnables': 'Runnables',
   'infrastructure.domain.composition.promptTemplates': 'Prompt Templates',
   'infrastructure.domain.composition.outputParsers': 'Output Parsers',
@@ -2005,16 +2187,58 @@ export const enUS: Record<MessageKey, string> = {
 
   'infrastructure.domain.memoryContext.title': 'Memory & Context',
   'infrastructure.domain.memoryContext.subtitle': 'Memory & context',
+  'infrastructure.domain.memoryContext.summary':
+    'Conversation history, context assembly, and memory management.',
   'infrastructure.domain.memoryContext.messageHistory': 'Message History',
   'infrastructure.domain.memoryContext.shortTermState': 'Short-term State',
   'infrastructure.domain.memoryContext.longTermMemoryIntegrations': 'Long-term Memory Integrations',
   'infrastructure.domain.memoryContext.contextManagement': 'Context Management',
 
+  'infrastructure.domain.documentProcessing.txtparser.description': 'Strict UTF-8 TXT parser that produces the canonical document representation.',
+  'infrastructure.domain.documentProcessing.canonicaldocument.description': 'Shared Document / Page / Block intermediate representation for parsing and chunking.',
+  'infrastructure.domain.documentProcessing.nativefixedchunker.description': 'Splits text into fixed character-length windows with overlap.',
+  'infrastructure.domain.documentProcessing.tiktoken.description': 'BPE token counting for precise text-length control.',
+  'infrastructure.domain.documentProcessing.langchainsplitters.description': 'Collection of text splitters provided by LangChain.',
+  'infrastructure.domain.documentProcessing.pymupdf.description': 'PDF parsing and page-content extraction library.',
+  'infrastructure.domain.models.localruleprovider.description': 'Local rule-based digest provider that makes no external model calls.',
+  'infrastructure.domain.models.openai.description': 'OpenAI model integration for generation and chat capabilities.',
+  'infrastructure.domain.models.anthropic.description': 'Anthropic Claude model integration.',
+  'infrastructure.domain.models.deepseek.description': 'DeepSeek model integration direction.',
+  'infrastructure.domain.models.embeddingproviders.description': 'Model services that turn text into vectors for retrieval.',
+  'infrastructure.domain.vectorStores.postgresql.description': 'Primary relational database for business data and runtime state.',
+  'infrastructure.domain.vectorStores.pgvector.description': 'PostgreSQL vector extension for RAG vector storage.',
+  'infrastructure.domain.vectorStores.milvus.description': 'Standalone vector database candidate.',
+  'infrastructure.domain.vectorStores.qdrant.description': 'Standalone vector database candidate.',
+  'infrastructure.domain.retrievers.denseretrieval.description': 'Semantic retrieval based on vector similarity.',
+  'infrastructure.domain.retrievers.bm25.description': 'Sparse retrieval based on keyword relevance.',
+  'infrastructure.domain.retrievers.hybridsearch.description': 'Retrieval strategy that combines vector and keyword results.',
+  'infrastructure.domain.retrievers.multiquery.description': 'Retrieval strategy that issues multiple queries and merges results.',
+  'infrastructure.domain.retrievers.reranking.description': 'Re-orders candidate retrieval results.',
+  'infrastructure.domain.tools.mcpprotocol.description': 'Open protocol for connecting external tools and context resources.',
+  'infrastructure.domain.tools.functioncalling.description': 'Lets models invoke functions with structured arguments.',
+  'infrastructure.domain.tools.toolcallingloop.description': 'Loop in which an agent calls tools, reads results, and continues.',
+  'infrastructure.domain.tools.externalapitools.description': 'Wraps external APIs as callable tools.',
+  'infrastructure.domain.tools.toolkits.description': 'A set of tools grouped for a use case.',
+  'infrastructure.domain.agents.m05runtime.description': 'Shared Run / Step / Job execution runtime.',
+  'infrastructure.domain.agents.langgraph.description': 'Framework for stateful, multi-step agent orchestration.',
+  'infrastructure.domain.agents.agentstate.description': 'Stores agent execution and conversation state.',
+  'infrastructure.domain.agents.middleware.description': 'Inserts cross-cutting logic into the agent execution chain.',
+  'infrastructure.domain.agents.toolexecutionloop.description': 'Agent loop that calls tools until the task is complete.',
+  'infrastructure.domain.composition.m05jobpipeline.description': 'Organizes retryable work as Run / Step / Job.',
+  'infrastructure.domain.composition.promptbuilder.description': 'Builds and versions system and user prompts.',
+  'infrastructure.domain.composition.pydanticschemas.description': 'Data validation for API and parsing contracts.',
+  'infrastructure.domain.composition.langchainrunnables.description': 'Composable execution units in LangChain.',
+  'infrastructure.domain.composition.streamingoutput.description': 'Returns model-generated content incrementally.',
+  'infrastructure.domain.memoryContext.conversationhistory.description': 'Persists conversations and message history.',
+  'infrastructure.domain.memoryContext.promptcontext.description': 'Assembles source metadata and raw text into model context.',
+  'infrastructure.domain.memoryContext.worksessiondrafts.description': 'Holds temporary drafts while editing a page.',
+  'infrastructure.domain.memoryContext.longtermmemory.description': 'Stores and retrieves memory across sessions.',
+  'infrastructure.domain.memoryContext.contextwindow.description': 'Manages model context length and pruning strategy.',
   'infrastructure.ecosystem.langchain.title': 'LangChain',
   'infrastructure.ecosystem.langchain.kind': 'Framework',
   'infrastructure.ecosystem.langchain.summary':
     'Composable LLM application framework. The M2 design plans a text-splitters provider; the dependency is not approved or installed.',
-  'infrastructure.ecosystem.langfuse.title': 'LangFuse',
+  'infrastructure.ecosystem.langfuse.title': 'Langfuse',
   'infrastructure.ecosystem.langfuse.kind': 'Observability',
   'infrastructure.ecosystem.langfuse.summary':
     'Observability Phase 1 is accepted: an independent, on-demand observability foundation, not the Workbench execution runtime.',
@@ -2022,14 +2246,14 @@ export const enUS: Record<MessageKey, string> = {
   'infrastructure.ecosystem.langgraph.kind': 'Agent framework',
   'infrastructure.ecosystem.langgraph.summary':
     'Agent workflow direction, currently only PROPOSED; no dependency or implementation.',
-  'infrastructure.ecosystem.mcpAdapters.title': 'MCP Adapters',
-  'infrastructure.ecosystem.mcpAdapters.kind': 'Protocol integration',
+  'infrastructure.ecosystem.mcpAdapters.title': 'MCP',
+  'infrastructure.ecosystem.mcpAdapters.kind': 'Agent communication protocol',
   'infrastructure.ecosystem.mcpAdapters.summary':
-    'MCP adapters are not implemented; only a provider guard keyword exists.',
-  'infrastructure.ecosystem.deployment.title': 'Deployment',
-  'infrastructure.ecosystem.deployment.kind': 'Local runtime',
-  'infrastructure.ecosystem.deployment.summary':
-    'Currently limited to the local Docker / Colima / Compose foundation used by LangFuse.',
+    'Model Context Protocol; currently only a provider guard keyword exists, with no MCP dependency.',
+  'infrastructure.ecosystem.a2a.title': 'A2A',
+  'infrastructure.ecosystem.a2a.kind': 'Agent communication protocol',
+  'infrastructure.ecosystem.a2a.summary':
+    'Open protocol direction for agent-to-agent collaboration; no dependency or implementation yet.',
 
   'infrastructure.detail.langchain.summary':
     'LangChain is a composable LLM application framework. The Workbench M2 design plans to use its text-splitters provider; the dependency is not approved or installed.',
@@ -2050,11 +2274,11 @@ export const enUS: Record<MessageKey, string> = {
   'infrastructure.detail.mcpAdapters.summary':
     'MCP adapters are not implemented; only a provider guard keyword exists.',
   'infrastructure.detail.mcpAdapters.note':
-    'No adapter, API, dependency, or runtime configuration is introduced.',
-  'infrastructure.detail.deployment.summary':
-    'Currently limited to the local Docker / Colima / Compose foundation used by LangFuse.',
-  'infrastructure.detail.deployment.note':
-    'This is not a general deployment platform or a runtime health monitor.',
+    'No MCP adapter, API, dependency, or runtime configuration is introduced.',
+  'infrastructure.detail.a2a.summary':
+    'Agent2Agent (A2A) is an open protocol for agent-to-agent collaboration; it is currently recorded as an ecosystem direction only, with no dependency or implementation.',
+  'infrastructure.detail.a2a.note':
+    'No A2A adapter, API, dependency, or runtime configuration is introduced.',
 
   'tabs.noWorkSessions': 'No work sessions',
   'workSession.closeUnavailable': 'This work session cannot be closed safely yet.',

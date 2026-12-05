@@ -340,6 +340,9 @@ export type ViewKind =
   | 'project-replay'
   | 'arsenal'
   | 'infrastructure'
+  | 'infrastructure-capabilities'
+  | 'infrastructure-domain'
+  | 'infrastructure-ecosystem'
   | 'infrastructure-detail'
   | 'local-infrastructure'
 
@@ -361,6 +364,9 @@ export const VIEW_KINDS: ReadonlySet<ViewKind> = new Set<ViewKind>([
   'project-replay',
   'arsenal',
   'infrastructure',
+  'infrastructure-capabilities',
+  'infrastructure-domain',
+  'infrastructure-ecosystem',
   'infrastructure-detail',
   'local-infrastructure',
 ])

@@ -1,33 +1,80 @@
 import { useI18n } from '../../i18n'
-import type { CapabilityDomain } from '../../infrastructure/registry'
+import {
+  summarizeDomain,
+  type EngineeringDomain,
+} from '../../infrastructure/engineeringCapabilities'
+import { cx } from '../../utils'
 import { Icon } from '../Icon'
-import { RegistryStatusBadge } from './RegistryStatusBadge'
 
-export function CapabilityCard({ domain }: { domain: CapabilityDomain }) {
+/**
+ * One cell of the 3x2 Core Engineering Capabilities grid.
+ *
+ * The card carries no hand-maintained domain status: the three counts are
+ * derived from the domain's primary capabilities on every render.
+ */
+export function CapabilityCard({
+  domain,
+  onOpen,
+}: {
+  domain: EngineeringDomain
+  onOpen: () => void
+}) {
   const { t } = useI18n()
+  const summary = summarizeDomain(domain)
 
   return (
-    <article className="registry-domain-card">
-      <div className="registry-domain-top">
-        <span className="registry-domain-index">{domain.index}</span>
-        <span className="registry-domain-icon">
-          <Icon name={domain.icon} size={17} />
+    <button
+      type="button"
+      className={cx(
+        'engcap-domain-card',
+        `registry-accent-${domain.accent}`,
+      )}
+      onClick={onOpen}
+      aria-label={`${t(domain.nameEnKey)} — ${t(domain.nameZhKey)}`}
+    >
+      <span className="engcap-domain-topline">
+        <span className="engcap-domain-icon">
+          <Icon name={domain.icon} size={26} strokeWidth={1.65} />
         </span>
-        <div className="registry-domain-heading">
-          <h3>{t(domain.titleKey)}</h3>
-          <p>{t(domain.subtitleKey)}</p>
-        </div>
-        <RegistryStatusBadge status={domain.status} />
-      </div>
-      <div className="registry-domain-rule" />
-      <ul className="registry-capability-list">
-        {domain.capabilities.map((capability) => (
-          <li className="registry-capability-row" key={capability.id}>
-            <span>{t(capability.labelKey)}</span>
-            <RegistryStatusBadge status={capability.status} compact />
-          </li>
-        ))}
-      </ul>
-    </article>
+        <span className="engcap-domain-count">
+          {t('engcap.ui.domainCount', {
+            count: domain.primaryCapabilities.length,
+          })}
+        </span>
+      </span>
+
+      <span className="engcap-domain-titles">
+        <span className="engcap-domain-name-en">{t(domain.nameEnKey)}</span>
+        <span className="engcap-domain-name-zh">{t(domain.nameZhKey)}</span>
+      </span>
+
+      <span className="engcap-domain-summary">{t(domain.summaryKey)}</span>
+
+      <span className="engcap-domain-stats">
+        <span className="engcap-stat engcap-stat-green">
+          <strong>{summary.introduced}</strong>
+          <span>{t('engcap.ui.introduced')}</span>
+        </span>
+        <span className="engcap-stat engcap-stat-orange">
+          <strong>{summary.inProgress}</strong>
+          <span>{t('engcap.ui.inProgress')}</span>
+        </span>
+        <span className="engcap-stat engcap-stat-gray">
+          <strong>{summary.notIntroduced}</strong>
+          <span>{t('engcap.ui.notIntroduced')}</span>
+        </span>
+      </span>
+
+      {summary.pendingVerification > 0 && (
+        <span className="engcap-domain-pending">
+          {summary.pendingVerification} {t('engcap.ui.pendingVerification')}
+        </span>
+      )}
+
+      <span className="engcap-domain-action">
+        {t('engcap.ui.openDomain')}
+        <Icon name="arrow-up-right" size={12} />
+      </span>
+    </button>
   )
 }

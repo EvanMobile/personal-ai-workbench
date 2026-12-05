@@ -9,7 +9,9 @@ export interface InfrastructureState {
   reload: () => void
 }
 
-export function useInfrastructureStatus(pollMs = 4000): InfrastructureState {
+export function useInfrastructureStatus(
+  pollMs: number | null = 4000,
+): InfrastructureState {
   const [data, setData] = useState<InfrastructureStatus | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -18,6 +20,12 @@ export function useInfrastructureStatus(pollMs = 4000): InfrastructureState {
   const reload = useCallback(() => setRevision((value) => value + 1), [])
 
   useEffect(() => {
+    if (pollMs === null) {
+      // The navigation indicator only polls while its section is visible.
+      setLoading(false)
+      return
+    }
+
     const controller = new AbortController()
     let active = true
     let timer: number | undefined

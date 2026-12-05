@@ -18,6 +18,10 @@ import { ThemeSwitcher } from './components/ThemeSwitcher'
 import { useToast } from './components/Toast'
 import { useI18n } from './i18n'
 import type { MessageKey } from './i18n/messages'
+import {
+  getEngineeringDomain,
+  legacyDomainTarget,
+} from './infrastructure/engineeringCapabilities'
 import { infrastructureDetailTitleKey } from './infrastructure/registry'
 import type {
   OpenPageSession,
@@ -48,7 +52,10 @@ import { DossierDetailView } from './views/DossierDetailView'
 import { DossiersView } from './views/DossiersView'
 import { DraftView } from './views/DraftView'
 import { HomeView } from './views/HomeView'
+import { InfrastructureCapabilitiesView } from './views/InfrastructureCapabilitiesView'
 import { InfrastructureDetailView } from './views/InfrastructureDetailView'
+import { InfrastructureDomainView } from './views/InfrastructureDomainView'
+import { InfrastructureEcosystemView } from './views/InfrastructureEcosystemView'
 import { InfrastructureView } from './views/InfrastructureView'
 import { LocalInfrastructureView } from './views/LocalInfrastructureView'
 import { PageReaderView } from './views/PageReaderView'
@@ -116,11 +123,20 @@ function defaultTitle(
     case 'arsenal':
       return t('tabs.arsenal')
     case 'infrastructure':
-      return t('tabs.infrastructure')
+      return t('nav.architectureOverview')
+    case 'infrastructure-capabilities':
+      return t('nav.coreCapabilities')
+    case 'infrastructure-domain': {
+      const domain = getEngineeringDomain(params?.id)
+      return domain ? t(domain.nameEnKey) : t('engcap.ui.title')
+    }
+    case 'infrastructure-ecosystem':
+      return t('nav.ecosystemInfrastructure')
     case 'infrastructure-detail':
+      if (params?.id === 'deployment') return t('nav.localInfrastructure')
       return t(infrastructureDetailTitleKey(params?.id))
     case 'local-infrastructure':
-      return t('tabs.localInfrastructure')
+      return t('nav.localInfrastructure')
     default:
       return t('tabs.untitled')
   }
@@ -172,10 +188,38 @@ function routeFromLocation(): RouteState | null {
         return null
     }
   }
-  if (parts.length === 2 && parts[0] === 'infrastructure') {
-    return {
-      kind: 'infrastructure-detail',
-      params: { id: decodeRouteId(parts[1]) },
+  if (parts[0] === 'infrastructure') {
+    if (parts.length === 2) {
+      if (parts[1] === 'capabilities') {
+        return { kind: 'infrastructure-capabilities' }
+      }
+      if (parts[1] === 'ecosystem') {
+        return { kind: 'infrastructure-ecosystem' }
+      }
+      const id = decodeRouteId(parts[1])
+      // The standalone Deployment detail page was removed; keep old links
+      // working by sending them to the real local-runtime operations page.
+      if (id === 'deployment') return { kind: 'local-infrastructure' }
+      return { kind: 'infrastructure-detail', params: { id } }
+    }
+    if (parts.length === 3) {
+      const [, collection, rawId] = parts
+      const id = decodeRouteId(rawId)
+      if (collection === 'capabilities') {
+        // Legacy eight-domain links must not render the retired taxonomy.
+        // A precise single-domain target may redirect; many-to-many legacy
+        // categories fall back to the six-domain overview.
+        const legacy = legacyDomainTarget(id)
+        if (legacy) {
+          return legacy.domainId
+            ? { kind: 'infrastructure-domain', params: { id: legacy.domainId } }
+            : { kind: 'infrastructure-capabilities' }
+        }
+        return { kind: 'infrastructure-domain', params: { id } }
+      }
+      if (collection === 'ecosystem') {
+        return { kind: 'infrastructure-detail', params: { id } }
+      }
     }
   }
   if (parts.length === 2) {
@@ -237,8 +281,17 @@ function pathForView(view: ViewState): string {
       return '/arsenal'
     case 'infrastructure':
       return '/infrastructure'
+    case 'infrastructure-capabilities':
+      return '/infrastructure/capabilities'
+    case 'infrastructure-domain':
+      return id
+        ? `/infrastructure/capabilities/${id}`
+        : '/infrastructure/capabilities'
+    case 'infrastructure-ecosystem':
+      return '/infrastructure/ecosystem'
     case 'infrastructure-detail':
-      return id ? `/infrastructure/${id}` : '/infrastructure'
+      if (view.params?.id === 'deployment') return '/local-infrastructure'
+      return id ? `/infrastructure/ecosystem/${id}` : '/infrastructure/ecosystem'
     case 'local-infrastructure':
       return '/local-infrastructure'
     default:
@@ -950,8 +1003,23 @@ function renderView(
       return <PlaceholderView kind="arsenal" openView={openView} />
     case 'infrastructure':
       return <InfrastructureView openView={openView} />
-    case 'infrastructure-detail':
+    case 'infrastructure-capabilities':
+      return <InfrastructureCapabilitiesView openView={openView} />
+    case 'infrastructure-domain':
       return (
+        <InfrastructureDomainView
+          domainId={id ?? ''}
+          openView={openView}
+        />
+      )
+    case 'infrastructure-ecosystem':
+      return <InfrastructureEcosystemView openView={openView} />
+    case 'infrastructure-detail':
+      // Legacy workspace snapshots may still point at the removed Deployment
+      // detail entry; render the real local-runtime page instead.
+      return id === 'deployment' ? (
+        <LocalInfrastructureView openView={openView} />
+      ) : (
         <InfrastructureDetailView
           infrastructureId={id ?? ''}
           openView={openView}

@@ -1,10 +1,10 @@
 import { Icon } from '../components/Icon'
-import { CapabilityCard } from '../components/infrastructure/CapabilityCard'
 import { RegistryStatusBadge } from '../components/infrastructure/RegistryStatusBadge'
 import { EmptyState, MicroLabel, ViewHeader } from '../components/ui'
 import { useI18n } from '../i18n'
 import {
-  CAPABILITY_DOMAINS,
+  ECOSYSTEM_GROUPS,
+  getEcosystemEntry,
   getRegistryDetail,
 } from '../infrastructure/registry'
 import type { OpenView } from '../types'
@@ -18,18 +18,25 @@ export function InfrastructureDetailView({
 }) {
   const { t } = useI18n()
   const detail = getRegistryDetail(infrastructureId)
+  const entry = getEcosystemEntry(infrastructureId)
+  const backToEcosystem = () =>
+    openView(
+      'infrastructure-ecosystem',
+      undefined,
+      t('nav.ecosystemInfrastructure'),
+    )
 
   if (!detail) {
     return (
       <div className="view-scroll">
         <div className="view-inner registry-page">
           <ViewHeader
-            eyebrow={t('infrastructure.registry.eyebrow')}
+            eyebrow={t('infrastructure.ecosystem.eyebrow')}
             title={t('infrastructure.registry.unknownTitle')}
             description={t('infrastructure.registry.unknownBody')}
             back={{
-              label: t('infrastructure.registry.backToOverview'),
-              onClick: () => openView('infrastructure'),
+              label: t('infrastructure.ecosystem.back'),
+              onClick: backToEcosystem,
             }}
           />
           <EmptyState
@@ -40,7 +47,7 @@ export function InfrastructureDetailView({
               <button
                 type="button"
                 className="button primary"
-                onClick={() => openView('infrastructure')}
+                onClick={backToEcosystem}
               >
                 {t('infrastructure.registry.unknownAction')}
               </button>
@@ -51,21 +58,19 @@ export function InfrastructureDetailView({
     )
   }
 
-  const domainIds = detail.domainIds ?? []
-  const domains = CAPABILITY_DOMAINS.filter((domain) =>
-    domainIds.includes(domain.id),
-  )
+  const group = ECOSYSTEM_GROUPS.find((item) => item.id === entry?.group)
+  const showsCapabilityGrid = entry?.group === 'third-party'
 
   return (
     <div className="view-scroll">
       <div className="view-inner registry-page">
         <ViewHeader
-          eyebrow={t('infrastructure.registry.eyebrow')}
+          eyebrow={t('infrastructure.ecosystem.eyebrow')}
           title={t(detail.titleKey)}
           description={t(detail.summaryKey)}
           back={{
-            label: t('infrastructure.registry.backToOverview'),
-            onClick: () => openView('infrastructure'),
+            label: t('infrastructure.ecosystem.back'),
+            onClick: backToEcosystem,
           }}
           actions={
             <div className="registry-detail-actions">
@@ -94,17 +99,17 @@ export function InfrastructureDetailView({
           }
         />
 
-        {domains.length > 0 && (
+        {group && (
           <section className="registry-section">
             <div className="section-head">
-              <MicroLabel>{t('infrastructure.registry.capabilities')}</MicroLabel>
-              <span className="section-index">01</span>
+              <MicroLabel>
+                {t('infrastructure.ecosystem.groupLabel')}
+              </MicroLabel>
             </div>
-            <div className="registry-domain-grid">
-              {domains.map((domain) => (
-                <CapabilityCard domain={domain} key={domain.id} />
-              ))}
-            </div>
+            <p className="registry-section-description">{t(group.titleKey)}</p>
+            <p className="registry-section-description">
+              {t(group.descriptionKey)}
+            </p>
           </section>
         )}
 
@@ -112,7 +117,7 @@ export function InfrastructureDetailView({
           <section className="registry-section registry-detail-notes">
             <div className="section-head">
               <MicroLabel>{t('infrastructure.registry.notes')}</MicroLabel>
-              <span className="section-index">{domains.length > 0 ? '02' : '01'}</span>
+              <span className="section-index">01</span>
             </div>
             <ul>
               {detail.noteKeys.map((key) => (
@@ -120,6 +125,12 @@ export function InfrastructureDetailView({
               ))}
             </ul>
           </section>
+        )}
+
+        {showsCapabilityGrid && (
+          <p className="registry-footnote">
+            {t('infrastructure.detail.capabilityGridPending')}
+          </p>
         )}
       </div>
     </div>

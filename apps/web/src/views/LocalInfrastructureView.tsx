@@ -9,6 +9,7 @@ import {
   useInfrastructureContext,
 } from '../contexts/InfrastructureContext'
 import { LANGFUSE_WEB_URL } from '../infrastructure/constants'
+import { INFRASTRUCTURE_OVERALL_COPY as OVERALL_KEYS } from '../infrastructure/status'
 import { actionAvailability, langfuseWebAvailable } from '../infrastructure/viewRules'
 import { useI18n } from '../i18n'
 import type { MessageKey } from '../i18n/messages'
@@ -45,44 +46,6 @@ const STAGE_KEYS: Record<string, MessageKey> = {
   STOPPING_COLIMA: 'infrastructure.stage.STOPPING_COLIMA',
   VERIFYING_STOPPED: 'infrastructure.stage.VERIFYING_STOPPED',
   STOPPED: 'infrastructure.stage.STOPPED',
-}
-
-const OVERALL_KEYS: Record<
-  InfrastructureOverall,
-  { label: MessageKey; description: MessageKey }
-> = {
-  running: {
-    label: 'infrastructure.running',
-    description: 'infrastructure.overallHealthy',
-  },
-  stopped: {
-    label: 'infrastructure.stopped',
-    description: 'infrastructure.overallStopped',
-  },
-  starting: {
-    label: 'infrastructure.starting',
-    description: 'infrastructure.overallBusy',
-  },
-  stopping: {
-    label: 'infrastructure.stopping',
-    description: 'infrastructure.overallBusy',
-  },
-  degraded: {
-    label: 'infrastructure.degraded',
-    description: 'infrastructure.overallDegraded',
-  },
-  failed: {
-    label: 'infrastructure.failed',
-    description: 'infrastructure.overallDegraded',
-  },
-  blocked: {
-    label: 'infrastructure.blocked',
-    description: 'infrastructure.overallDegraded',
-  },
-  unknown: {
-    label: 'infrastructure.unknown',
-    description: 'infrastructure.overallUnknown',
-  },
 }
 
 /** Uppercase system tokens shown next to the localized runtime label. */
@@ -155,6 +118,28 @@ function overallTone(overall: InfrastructureOverall): Tone {
 
 function healthTone(status: InfrastructureHealth['status']): Tone {
   return status === 'healthy' ? 'success' : 'danger'
+}
+
+/**
+ * The live indicator is a binary health signal: green when running, red when
+ * stopped or failed, amber while busy, and neutral before data arrives or when
+ * the runtime reports an unknown state.
+ */
+function indicatorTone(overall: InfrastructureOverall): Tone {
+  switch (overall) {
+    case 'running':
+      return 'success'
+    case 'starting':
+    case 'stopping':
+    case 'degraded':
+      return 'warning'
+    case 'stopped':
+    case 'failed':
+    case 'blocked':
+      return 'danger'
+    default:
+      return 'muted'
+  }
 }
 
 /** Fall back to the raw status if the API reports a value the UI has not
@@ -260,9 +245,9 @@ function LocalOpsBody({ openView }: { openView: OpenView }) {
                 className="button ghost"
                 onClick={() =>
                   openView(
-                    'infrastructure',
+                    'infrastructure-capabilities',
                     undefined,
-                    t('nav.infrastructure'),
+                    t('nav.coreCapabilities'),
                   )
                 }
               >
@@ -283,7 +268,7 @@ function LocalOpsBody({ openView }: { openView: OpenView }) {
 
         <div className="local-ops-live">
           <span
-            className={`local-ops-dot local-ops-dot-${overallTone(overall)}`}
+            className={`local-ops-dot local-ops-dot-${indicatorTone(overall)}`}
             aria-hidden="true"
           />
           <MicroLabel>{t('infrastructure.localOps.liveIndicator')}</MicroLabel>
@@ -618,6 +603,26 @@ function LocalOpsBody({ openView }: { openView: OpenView }) {
                 {loading ? <Spinner /> : t('infrastructure.localOps.noContainers')}
               </div>
             )}
+          </div>
+        </section>
+
+        <section className="local-ops-section">
+          <div className="local-ops-section-head">
+            <h3>
+              <Icon name="deployment" size={12} />{' '}
+              {t('infrastructure.localOps.deploymentTitle')}
+            </h3>
+            <span className="local-ops-note">
+              {t('infrastructure.localOps.deploymentNote')}
+            </span>
+          </div>
+          <div className="local-ops-section-body">
+            <ul className="local-ops-runtime-list">
+              <li>{t('infrastructure.localOps.runtimeStack')}</li>
+              <li>{t('infrastructure.localOps.runtimeDockerHost')}</li>
+              <li>{t('infrastructure.localOps.runtimeData')}</li>
+              <li>{t('infrastructure.localOps.runtimeBoundary')}</li>
+            </ul>
           </div>
         </section>
 
